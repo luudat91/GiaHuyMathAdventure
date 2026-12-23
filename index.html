@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Gia Huy – Stickman Math Adventure</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="auraGold"><stop offset="0" stop-color="#fff9db" stop-opacity=".95"/><stop offset=".55" stop-color="#fcc419" stop-opacity=".55"/><stop offset="1" stop-color="#fcc419" stop-opacity="0"/></radialGradient>
+  <radialGradient id="auraBlue"><stop offset="0" stop-color="#e7f5ff" stop-opacity=".95"/><stop offset=".55" stop-color="#4dabf7" stop-opacity=".55"/><stop offset="1" stop-color="#4dabf7" stop-opacity="0"/></radialGradient>
+  <radialGradient id="auraDark"><stop offset="0" stop-color="#f3d9fa" stop-opacity=".9"/><stop offset=".55" stop-color="#862e9c" stop-opacity=".6"/><stop offset="1" stop-color="#c92a2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="auraGreen"><stop offset="0" stop-color="#ebfbee" stop-opacity=".95"/><stop offset=".55" stop-color="#40c057" stop-opacity=".55"/><stop offset="1" stop-color="#40c057" stop-opacity="0"/></radialGradient>
+  <radialGradient id="auraPink"><stop offset="0" stop-color="#fff0f6" stop-opacity=".95"/><stop offset=".55" stop-color="#f783ac" stop-opacity=".55"/><stop offset="1" stop-color="#f783ac" stop-opacity="0"/></radialGradient>
+  <radialGradient id="orbG"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#74c0fc"/><stop offset="1" stop-color="#1c7ed6"/></radialGradient>
+</defs></svg>
+<div class="top">
+  <div class="brand" onclick="goHome()"><span class="bicon" id="bIcon"></span> <span>Gia Huy Stickman</span></div>
+  <div class="topR">
+    <div class="pill" id="starPill">⭐ 0</div>
+    <div class="pill" id="coinPill" title="Xu">🪙 0</div>
+    <button class="iconbtn" id="sndBtn" title="Bật/tắt âm thanh" onclick="toggleSound()">🔊</button>
+  </div>
+</div>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="card">
+      <div class="hero">
+        <div class="mascot" id="homeHero"></div>
+        <div style="flex:1">
+          <div class="nick" id="nickTxt"></div>
+          <div class="rank" id="rankTxt"></div>
+          <div class="bubble" id="greet"></div>
+        </div>
+      </div>
+      <div class="gift" id="rankNext"></div>
+      <div class="gbar"><div id="rankBar"></div></div>
+      <div class="gift" id="giftTxt"></div>
+      <div class="gbar"><div id="giftBar"></div></div>
+    </div>
+    <div class="menu">
+      <button class="mbtn" style="background:#4dabf7" onclick="openLearn()"><span class="ic">📖</span>Học bảng<small>Xem, nghe &amp; mẹo nhớ nhanh</small></button>
+      <button class="mbtn" style="background:#ff922b" onclick="openPick('quiz')"><span class="ic">🎯</span>Đố vui<small>10 câu trắc nghiệm</small></button>
+      <button class="mbtn" style="background:#fa5252" onclick="openMap()"><span class="ic">⚔️</span>Đại chiến Stickman<small>48 màn: cửu chương &amp; phép chia</small></button>
+      <button class="mbtn" style="background:#37b24d" onclick="openPick('time')"><span class="ic">⏱️</span>Đua 60 giây<small>Bấm số thật nhanh</small></button>
+      <button class="mbtn" style="background:#ae3ec9" onclick="openPick('match')"><span class="ic">🃏</span>Lật thẻ<small>Ghép phép tính với kết quả</small></button>
+      <button class="mbtn" style="background:#f59f00" onclick="openProgress()"><span class="ic">🏆</span>Thành tích<small>Thẻ chiến binh &amp; tiến bộ</small></button>
+      <button class="mbtn shopbtn" onclick="openShop()"><span class="ic">🛒</span>Cửa hàng<small>Dùng xu 🪙 mua vũ khí, mũ, thú cưng, trang phục</small></button>
+      <button class="mbtn wide" onclick="openLogic()"><span class="ic">🧠</span>Thử thách tư duy<small>Suy luận với cộng, trừ, nhân, chia • Dễ / Vừa / Khó</small></button>
+    </div>
+    <div class="row" style="margin-top:18px"><button class="btn gray" onclick="openReport()">👨‍👩‍👧 Góc bố mẹ: báo cáo học tập</button></div>
+  </section>
+
+  <!-- PICK TABLES -->
+  <section id="pick" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="goHome()">🏠</button><h2 id="pickTitle">Chọn bảng</h2><span style="width:44px"></span></div>
+    <div class="card">
+      <p class="center" style="font-size:18px;font-weight:700;margin-top:0">Bé muốn luyện bảng nào? (chọn được nhiều bảng)</p>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <button class="btn red" onclick="quickSel([6,7,8,9])">⭐ Bảng 6-7-8-9</button>
+        <button class="btn gray" onclick="quickSel([2,3,4,5,6,7,8,9])">Tất cả</button>
+      </div>
+      <div class="row"><button class="btn green big" id="startBtn" onclick="startPicked()">Bắt đầu ▶</button></div>
+    </div>
+  </section>
+
+  <!-- LOGIC PICK -->
+  <section id="logicPick" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="goHome()">🏠</button><h2>🧠 Thử thách tư duy</h2><span style="width:44px"></span></div>
+    <div class="card">
+      <p class="center" style="font-size:18px;font-weight:800;margin-top:0">1. Chọn mức độ</p>
+      <div class="lvls" id="lvlBox"></div>
+      <p class="center" style="font-size:18px;font-weight:800">2. Chọn dạng bài (chọn được nhiều)</p>
+      <div class="chips2" id="catBox"></div>
+      <div class="row"><button class="btn gray" onclick="allCats()">Chọn tất cả</button></div>
+      <div class="row"><button class="btn green big" id="logicStart" onclick="startLogic()">Bắt đầu ▶</button></div>
+      <p class="center note">Mỗi lượt 8 câu • Đúng được 2 ⭐ (dùng gợi ý được 1 ⭐) • Sau mỗi câu có <b>lời giải</b> từng bước</p>
+    </div>
+  </section>
+
+  <!-- BATTLE MAP -->
+  <section id="map" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="goHome()">🏠</button><h2>🗺️ Bản đồ phiêu lưu</h2><button class="iconbtn" title="Cửa hàng" onclick="openShop()">🛒</button></div>
+    <div class="wtabs" id="wtabs"></div>
+    <div id="wmap"></div>
+  </section>
+
+  <!-- PLAY (quiz / battle / time / match) -->
+  <section id="play" class="screen"></section>
+
+  <!-- SHOP -->
+  <section id="shop" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="goHome()">🏠</button><h2>🛒 Cửa hàng</h2><button class="iconbtn" title="Bản đồ" onclick="openMap()">🗺️</button></div>
+    <div id="shopBody"></div>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="goHome()">🏠</button><h2>📖 Học bảng nhân</h2><span style="width:44px"></span></div>
+    <div class="tabs" id="ltabs"></div>
+    <div class="card">
+      <div class="row" style="margin-top:0">
+        <button class="btn purple" id="hideBtn" onclick="toggleHide()">🙈 Che đáp án</button>
+        <button class="btn orange" id="readBtn" onclick="readAll()">🔊 Đọc cả bảng</button>
+        <button class="btn green" onclick="openPick('quiz',[learnT])">🎯 Đố bảng này</button>
+      </div>
+      <div id="ltable" class="ltable"></div>
+      <div id="lextra"></div>
+      <div class="tip" id="ltip"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="progress" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="goHome()">🏠</button><h2>🏆 Thành tích</h2><span style="width:44px"></span></div>
+    <div id="progBody"></div>
+  </section>
+
+  <!-- REPORT (cho bố mẹ) -->
+  <section id="report" class="screen">
+    <div class="hud"><button class="iconbtn" onclick="openProgress()">⬅</button><h2>👨‍👩‍👧 Báo cáo cho bố mẹ</h2><button class="iconbtn" onclick="goHome()">🏠</button></div>
+    <div id="reportBody"></div>
+    <input type="file" id="restoreIn" accept=".json,application/json" style="display:none" onchange="restore(this)">
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen">
+    <div class="card center">
+      <div class="mascot" style="display:inline-block" id="rMascot"></div>
+      <div class="bigstars" id="rStars"></div>
+      <h2 id="rTitle"></h2>
+      <p class="rtext" id="rText"></p>
+      <div class="row" id="rBtns"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="card" id="mbox"></div></div>
+
+<script src="js/storage.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/game.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
+
