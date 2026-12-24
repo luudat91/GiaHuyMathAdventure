@@ -9,7 +9,7 @@ const V1_LEVEL_IDS = ['mul-2345','mul-6','mul-7','mul-8','mul-9','mul-boss',
   'div-d3a','div-d3b','div-d3c','div-d3z','div-d3r','div-d3cr','div-d3zr','div-d3m',
   'div-findx','div-word','div-check','div-final'];
 
-const defs = () => ({v:DATA_VERSION, name:'Gia Huy', nick:'Huy Tia Chớp', stars:0, coins:0, stickers:0, facts:{}, skills:{}, sound:true, best:{}, levels:{}, sel:[6,7,8,9], log:[], days:{}, logic:{}, logicLv:1, logicCats:[], owned:{}, ach:{}, skin:0, bestStreak:0, inv:{}, equip:{}});
+const defs = () => ({v:DATA_VERSION, name:'Gia Huy', nick:'Huy Tia Chớp', stars:0, coins:0, stickers:0, facts:{}, skills:{}, sound:true, best:{}, levels:{}, sel:[6,7,8,9], log:[], days:{}, logic:{}, logicLv:1, logicCats:[], owned:{}, ach:{}, skin:0, bestStreak:0, inv:{}, equip:{}, bestCombo:0, skillUse:{}});
 
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const isValidData = d => isObj(d) && isObj(d.facts);

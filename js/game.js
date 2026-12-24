@@ -176,12 +176,13 @@ function stick(o={}){
            win:{la:[28,24],ra:[72,24],ll:[36,106],rl:[64,106]},
            hurt:{la:[26,52],ra:[64,72],ll:[44,106],rl:[60,106]}}[o.pose||'idle'];
   const [lx,ly]=P.la, [rx,ry]=P.ra;
-  const AURA_ID={blue:'Blue',dark:'Dark',green:'Green',pink:'Pink'};
+  const AURA_ID={blue:'Blue',dark:'Dark',green:'Green',pink:'Pink',fire:'Fire',violet:'Violet',teal:'Teal',orange:'Orange',silver:'Silver',lime:'Lime',navy:'Navy',ice:'Ice',magenta:'Magenta',aurora:'Aurora'};
   let s=`<svg viewBox="0 -12 100 130" class="sman${o.flip?' flip':''}">`;
   if(A.has('aura')) s+=`<ellipse class="aura" cx="50" cy="58" rx="44" ry="62" fill="url(#aura${AURA_ID[o.aura]||'Gold'})"/>`;
   if(A.has('wings')) s+=`<path d="M47 45 Q22 18 8 36 Q20 42 14 56 Q30 50 47 52Z" fill="#f8f9fa" stroke="${a}" stroke-width="2"/><path d="M53 45 Q78 18 92 36 Q80 42 86 56 Q70 50 53 52Z" fill="#f8f9fa" stroke="${a}" stroke-width="2"/>`;
   if(A.has('tail')) s+=`<path d="M50 74 Q30 92 16 80" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><polygon points="10,72 20,76 13,84" fill="${a}"/>`;
   if(A.has('cape')) s+=`<path d="M45 42 Q26 80 30 100 L62 98 Q66 76 56 42Z" fill="${a}" opacity=".92"/>`;
+  for(const k of RIG.BACK_ACC) if(A.has(k)) s+=RIG.svgShapes(SH[k](a));
   if(A.has('spiky')) s+=`<polygon points="36,24 26,6 41,13 44,-6 52,10 62,-4 61,12 76,6 65,26" fill="${h}" stroke="#e67700" stroke-width="1.5"/>`;
   if(A.has('flame')) s+=`<path d="M37 20 Q34 2 44 -6 Q44 6 50 4 Q52 -8 60 -10 Q58 4 64 6 Q68 14 63 22Z" fill="#ff922b"/><path d="M42 20 Q42 8 48 4 Q50 12 54 8 Q58 14 58 22Z" fill="#ffd43b"/>`;
   // thân
@@ -189,7 +190,7 @@ function stick(o={}){
       <line x1="50" y1="76" x2="${P.ll[0]}" y2="${P.ll[1]}"/><line x1="50" y1="76" x2="${P.rl[0]}" y2="${P.rl[1]}"/>`;
   if(hero) s+=`<g stroke="${dk}" stroke-width="10.5" stroke-linecap="round" fill="none">${body}</g>`;
   s+=`<g stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none">${body}</g>`;
-  if(hero) s+=RIG.svgShapes(SH.belt(a))+`<ellipse cx="${P.ll[0]+1.5}" cy="${P.ll[1]+.5}" rx="5.5" ry="3" fill="${dk}"/><ellipse cx="${P.rl[0]+1.5}" cy="${P.rl[1]+.5}" rx="5.5" ry="3" fill="${dk}"/>`
+  if(hero) s+=RIG.svgShapes(SH.belt(a))+(hero&&o.st&&RIG.STYLES[o.st]?RIG.svgShapes(RIG.STYLES[o.st](a,c,dk)):'')+`<ellipse cx="${P.ll[0]+1.5}" cy="${P.ll[1]+.5}" rx="5.5" ry="3" fill="${dk}"/><ellipse cx="${P.rl[0]+1.5}" cy="${P.rl[1]+.5}" rx="5.5" ry="3" fill="${dk}"/>`
     +`<circle cx="${lx}" cy="${ly}" r="4" fill="${c}" stroke="${dk}" stroke-width="1.8"/><circle cx="${rx}" cy="${ry}" r="4" fill="${c}" stroke="${dk}" stroke-width="1.8"/>`;
   // đầu
   s+= A.has('square') ? `<rect x="36" y="9" width="28" height="28" rx="5" fill="${c}"/><line x1="50" y1="9" x2="50" y2="0" stroke="${c}" stroke-width="3"/><circle cx="50" cy="-1" r="3" fill="#fa5252"/>`
@@ -215,13 +216,14 @@ function stick(o={}){
   if(A.has('horns')) s+=`<polygon points="39,13 31,-4 45,9" fill="#f1f3f5" stroke="#868e96"/><polygon points="61,13 69,-4 55,9" fill="#f1f3f5" stroke="#868e96"/>`;
   if(A.has('pirate')) s+=`<path d="M31 14 Q50 -6 69 14 Q50 7 31 14Z" fill="#212529"/><text x="50" y="10" font-size="8" text-anchor="middle" fill="#fff">☠</text>`;
   if(A.has('beard')) s+=`<path d="M41 29 Q50 50 59 29 Q50 34 41 29Z" fill="#f1f3f5"/>`;
+  for(const k of RIG.HEAD_ACC) if(A.has(k)) s+=RIG.svgShapes(SH[k](a));
   // vũ khí
   if(A.has('sword')) s+=`<line x1="${rx}" y1="${ry}" x2="${rx+10}" y2="${ry-30}" stroke="#dee2e6" stroke-width="4" stroke-linecap="round"/><line x1="${rx-5}" y1="${ry-5}" x2="${rx+7}" y2="${ry-1}" stroke="#f08c00" stroke-width="3.5" stroke-linecap="round"/>`;
   if(A.has('staff')) s+=`<line x1="${rx-2}" y1="${ry+16}" x2="${rx+4}" y2="${ry-28}" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/><circle cx="${rx+4}" cy="${ry-31}" r="6.5" fill="url(#orbG)"/>`;
   if(A.has('shield')) s+=`<circle cx="${lx}" cy="${ly}" r="11" fill="#868e96" stroke="#495057" stroke-width="2.5"/><circle cx="${lx}" cy="${ly}" r="4" fill="#fcc419"/>`;
-  if(A.has('bow')) s+=`<path d="M${lx+2} ${ly-18} Q${lx-16} ${ly} ${lx+2} ${ly+18}" stroke="#8d6e63" stroke-width="3.5" fill="none"/><line x1="${lx+2}" y1="${ly-18}" x2="${lx+2}" y2="${ly+18}" stroke="#adb5bd" stroke-width="1"/>`;
-  for(const k of ['hammer','spear','lsword']) if(A.has(k)) s+=RIG.svgShapes(SH[k](rx,ry));
-  if(A.has('shield2')) s+=RIG.svgShapes(SH.shield2(lx,ly));
+  if(A.has('bow')) s+=`<path d="M${rx-2} ${ry-18} Q${rx+16} ${ry} ${rx-2} ${ry+18}" stroke="#8d6e63" stroke-width="3.5" fill="none"/><line x1="${rx-2}" y1="${ry-18}" x2="${rx-2}" y2="${ry+18}" stroke="#adb5bd" stroke-width="1"/>`;
+  for(const k of RIG.WEAPON_ACC) if(A.has(k)) s+=RIG.svgShapes(SH[k](rx,ry));
+  for(const k of RIG.SHIELD_ACC) if(A.has(k)) s+=RIG.svgShapes(SH[k](lx,ly));
   if(A.has('bolt')) s+=`<polygon points="80,30 72,48 79,48 73,64 88,42 81,42 86,30" fill="#ffd43b" stroke="#f08c00" stroke-width="1"/>`;
   if(A.has('scarf')) s+=`<path d="M38 36 Q50 43 62 36 L62 41 Q50 47 38 41Z" fill="${a}"/><path d="M41 40 L26 56 L33 58 L45 42Z" fill="${a}"/>`;
   if(A.has('spacehelm')) s+=`<circle cx="50" cy="23" r="19" fill="rgba(165,216,255,.35)" stroke="#adb5bd" stroke-width="2.5"/><path d="M38 14 Q42 8 48 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -244,33 +246,54 @@ const RANKS=[
   {min:1000,n:'Thần Kiếm Ánh Sáng',   acc:['band','wings','lsword','shield','spiky','aura','crown','bolt']},
   {min:1500,n:'Đại Anh Hùng',         acc:['halo','wings','lsword','shield2','spiky','aura','bolt'],aura:'blue'},
   {min:2200,n:'Siêu Anh Hùng Vũ Trụ', acc:['crown','wings','lsword','shield2','spiky','aura','bolt'],aura:'pink'},
+  {min:3000,n:'Vương Giả Ánh Sáng',  acc:['crown','halo','wings','lsword','shield2','aura','bolt'], aura:'violet'},
+  {min:4000,n:'Chúa Lửa',            acc:['crown','horns','flame','lsword','shield2','spiky','aura'], aura:'fire'},
+  {min:5200,n:'Băng Giáp Thần Long', acc:['helmet','wings','tail','lsword','shield2','aura','bolt'], aura:'teal'},
+  {min:6500,n:'Thần Băng Giá',       acc:['crown','halo','lsword','shield2','spiky','aura'], aura:'ice'},
+  {min:8000,n:'Hỏa Long Vương',      acc:['horns','wings','tail','flame','lsword','shield2','aura'], aura:'orange'},
+  {min:10000,n:'Bạc Thần Tinh',      acc:['spacehelm','halo','wings','lsword','shield2','bolt','aura'], aura:'silver'},
+  {min:12500,n:'Cực Quang Bất Diệt', acc:['crown','halo','wings','lsword','shield2','spiky','aura','bolt'], aura:'aurora'},
+  {min:15000,n:'Lục Thần Hoàng',     acc:['helmet','halo','wings','lsword','shield2','spiky','aura'], aura:'lime'},
+  {min:18000,n:'Hắc Long Ma Vương',  acc:['horns','wings','tail','lsword','shield2','flame','aura','crown'], aura:'navy'},
+  {min:22000,n:'Thiên Đế Bất Bại',   acc:['crown','halo','wings','lsword','shield2','spiky','aura','bolt','flame'], aura:'magenta'},
 ];
 const rankIdx = (st=S.stars) => RANKS.reduce((r,x,i)=>st>=x.min?i:r,0);
 const nick = () => S.nick || 'Huy Tia Chớp';
 // Trang phục: 7 bộ đầu mở khóa khi hoàn thành bộ thẻ, các bộ có id/price mua bằng xu ở Cửa hàng. Chỉ thêm vào cuối danh sách (S.skin lưu theo vị trí).
 const SKINS=[
-  {n:'Tia Chớp Xanh',  c:'#1864ab',a:'#f03e3e',h:'#fcc419'},
-  {n:'Chiến Binh Đỏ',  c:'#c92a2a',a:'#212529',h:'#ffd43b'},
-  {n:'Ninja Lá',       c:'#2b8a3e',a:'#1864ab',h:'#d8f5a2'},
-  {n:'Hiệp Sĩ Vàng',   c:'#e67700',a:'#7048e8',h:'#fff3bf'},
-  {n:'Pháp Sư Tím',    c:'#7048e8',a:'#f783ac',h:'#e5dbff'},
-  {n:'Robot Bạc',      c:'#495057',a:'#15aabf',h:'#c5f6fa'},
-  {n:'Rồng Đen',       c:'#212529',a:'#e03131',h:'#ff922b'},
-  {n:'Tối Thượng Vàng',c:'#f08c00',a:'#1864ab',h:'#ffffff'},
-  {id:'sk-ice',     n:'Băng Giá',       c:'#0b7285',a:'#99e9f2',h:'#e3fafc',price:150},
-  {id:'sk-sakura',  n:'Hoa Anh Đào',    c:'#c2255c',a:'#fcc2d7',h:'#fff0f6',price:150},
-  {id:'sk-forest',  n:'Thần Rừng',      c:'#2f9e44',a:'#ffd43b',h:'#8ce99a',price:150},
-  {id:'sk-sunset',  n:'Hoàng Hôn',      c:'#e8590c',a:'#5f3dc4',h:'#ffe066',price:200},
-  {id:'sk-galaxy',  n:'Thiên Hà',       c:'#364fc7',a:'#be4bdb',h:'#e5dbff',price:250},
-  {id:'sk-shadow',  n:'Ninja Bóng Đêm', c:'#212529',a:'#7048e8',h:'#adb5bd',price:250},
-  {id:'sk-hero',    n:'Siêu Nhân Đỏ',   c:'#e03131',a:'#1971c2',h:'#ffd43b',price:300},
-  {id:'sk-gold',    n:'Hoàng Kim',      c:'#f59f00',a:'#e03131',h:'#fff9db',price:400},
-  {id:'sk-rainbow', n:'Cầu Vồng',       c:'#7950f2',a:'#20c997',h:'#ffa94d',price:500},
-  {id:'sk-diamond', n:'Kim Cương',      c:'#1098ad',a:'#f8f9fa',h:'#c5f6fa',price:600},
+  {n:'Tia Chớp Xanh',  c:'#1864ab',a:'#f03e3e',h:'#fcc419',st:'lightning',x:['antenna']},
+  {n:'Chiến Binh Đỏ',  c:'#c92a2a',a:'#212529',h:'#ffd43b',st:'armor',x:['horns']},
+  {n:'Ninja Lá',       c:'#2b8a3e',a:'#1864ab',h:'#d8f5a2',st:'camo',x:['mask','leafcape']},
+  {n:'Hiệp Sĩ Vàng',   c:'#e67700',a:'#7048e8',h:'#fff3bf',st:'chain',x:['helmet']},
+  {n:'Pháp Sư Tím',    c:'#7048e8',a:'#f783ac',h:'#e5dbff',st:'star',x:['hat']},
+  {n:'Robot Bạc',      c:'#495057',a:'#15aabf',h:'#c5f6fa',st:'mech',x:['antenna']},
+  {n:'Rồng Đen',       c:'#212529',a:'#e03131',h:'#ff922b',st:'scale',x:['horns','tail']},
+  {n:'Tối Thượng Vàng',c:'#f08c00',a:'#1864ab',h:'#ffffff',st:'checker',x:['kingmantle','crown']},
+  {id:'sk-ice',     n:'Băng Giá',       c:'#0b7285',a:'#99e9f2',h:'#e3fafc',price:150,st:'wave',x:['streamer']},
+  {id:'sk-sakura',  n:'Hoa Anh Đào',    c:'#c2255c',a:'#fcc2d7',h:'#fff0f6',price:150,st:'flower',x:['flowers','butterfly']},
+  {id:'sk-forest',  n:'Thần Rừng',      c:'#2f9e44',a:'#ffd43b',h:'#8ce99a',price:150,st:'camo',x:['leafcape']},
+  {id:'sk-sunset',  n:'Hoàng Hôn',      c:'#e8590c',a:'#5f3dc4',h:'#ffe066',price:200,st:'sash',x:['wings']},
+  {id:'sk-galaxy',  n:'Thiên Hà',       c:'#364fc7',a:'#be4bdb',h:'#e5dbff',price:250,st:'diamond',x:['halo']},
+  {id:'sk-shadow',  n:'Ninja Bóng Đêm', c:'#212529',a:'#7048e8',h:'#adb5bd',price:250,st:'hoodie',x:['mask','batwings']},
+  {id:'sk-hero',    n:'Siêu Nhân Đỏ',   c:'#e03131',a:'#1971c2',h:'#ffd43b',price:300,st:'sash',x:['scarf','cape']},
+  {id:'sk-gold',    n:'Hoàng Kim',      c:'#f59f00',a:'#e03131',h:'#fff9db',price:400,st:'checker',x:['crown','halo']},
+  {id:'sk-rainbow', n:'Cầu Vồng',       c:'#7950f2',a:'#20c997',h:'#ffa94d',price:500,st:'rainbow',x:['bunny']},
+  {id:'sk-diamond', n:'Kim Cương',      c:'#1098ad',a:'#f8f9fa',h:'#c5f6fa',price:600,st:'diamond',x:['halo','jetpack']},
+  // Trang phục mới: st = hoạ tiết thân riêng (RIG.STYLES), khác hẳn về hình dáng chứ không chỉ đổi màu
+  {id:'sk-chef',    n:'Đầu Bếp',        c:'#f8f9fa',a:'#e03131',h:'#343a40',price:180,st:'sash'},
+  {id:'sk-sailor',  n:'Thủy Thủ',       c:'#1c7ed6',a:'#f8f9fa',h:'#ffd43b',price:200,st:'stripes'},
+  {id:'sk-panda',   n:'Gấu Trúc',       c:'#f1f3f5',a:'#212529',h:'#212529',price:220,st:'hoodie'},
+  {id:'sk-bee',     n:'Ong Vàng',       c:'#fcc419',a:'#212529',h:'#212529',price:230,st:'stripes'},
+  {id:'sk-robot',   n:'Robot Hồng',     c:'#f783ac',a:'#15aabf',h:'#ffd8e6',price:260,st:'mech'},
+  {id:'sk-knight',  n:'Hiệp Sĩ Giáp',   c:'#868e96',a:'#fcc419',h:'#495057',price:280,st:'armor'},
+  {id:'sk-wizard',  n:'Pháp Sư Sao',    c:'#3b5bdb',a:'#ffd43b',h:'#dbe4ff',price:300,st:'star'},
+  {id:'sk-dino',    n:'Khủng Long',     c:'#37b24d',a:'#ff922b',h:'#b2f2bb',price:320,st:'scale'},
+  {id:'sk-samurai', n:'Samurai',        c:'#343a40',a:'#c92a2a',h:'#f1f3f5',price:350,st:'robe'},
+  {id:'sk-astro',   n:'Phi Hành Gia',   c:'#f1f3f5',a:'#ff922b',h:'#1c7ed6',price:350,st:'flower'},
 ];
 const skinOwned = i => i===0 || (!SKINS[i].id && colDone(i-1)) || !!(SKINS[i].id && S.inv[SKINS[i].id]);
 const skin = () => SKINS[S.skin]||SKINS[0];
-const rankLook = (R,k=skin()) => ({hero:true,c:k.c,a:k.a,h:k.h,aura:R.aura||'gold',acc:R.acc.slice()});
+const rankLook = (R,k=skin()) => ({hero:true,c:k.c,a:k.a,h:k.h,st:k.st,aura:R.aura||'gold',acc:R.acc.concat(k.x||[])});
 const heroLook = (extra=[],tryItem=null) => equipLook(rankLook(RANKS[rankIdx()]),extra,tryItem);
 function heroSVG(pose='idle',extra=[]){ return stick(Object.assign({pose},heroLook(extra))); }
 function heroPose(sel,pose,ms=700){
@@ -360,6 +383,8 @@ function ACH(){
   const logicOk=()=>Object.values(S.logic).reduce((s,x)=>s+x.c,0);
   const TC={2:'#868e96',3:'#2b8a3e',4:'#1098ad',5:'#5c7cfa',6:'#7048e8',7:'#c92a2a',8:'#495057',9:'#0c8599'};
   const hero={c:'#1864ab',a:'#f03e3e',h:'#fcc419',aura:'gold'};
+  const BOSSES=['mul-boss','div-d2boss','div-d3m','div-final','mul-sboss','div-uboss'];
+  const ownedN=()=>Object.values(S.inv||{}).filter(Boolean).length;
   _ach=[
     ...[2,3,4,5,6,7,8,9].map(t=>({id:'t'+t,n:`Bậc Thầy Bảng ${t}`,d:`Thuộc bảng ${t} từ 80% trở lên`,b:'×'+t,prog:()=>mastery(t)+'%',ok:()=>mastery(t)>=80,look:{c:TC[t],a:'#fcc419',acc:['crown','staff']}})),
     ...LEVELS.map((L,i)=>({id:'lv:'+L.id,n:`Hạ Gục ${L.name}`,d:`Thắng màn ${i+1} trong Đại chiến Stickman`,b:'⚔️',ok:()=>lvStars(L)>0,look:L.look})).filter(a=>LEVELS.find(L=>'lv:'+L.id===a.id).boss||['lv:mul-2345','lv:mul-6','lv:mul-7','lv:mul-8','lv:mul-9'].includes(a.id)),
@@ -371,6 +396,29 @@ function ACH(){
     {id:'lg50',n:'Nhà Thông Thái',d:'Thử thách tư duy: đúng tổng cộng 50 câu',b:'🧠',prog:()=>`${logicOk()}/50`,ok:()=>logicOk()>=50,look:{c:'#5f3dc4',a:'#9775fa',acc:['hat','beard','staff']}},
     {id:'lgpro',n:'Bộ Não Siêu Cấp',d:'Thử thách tư duy mức Khó: đúng 8/8 câu',b:'🏆',ok:()=>!!S.logicPerfect,look:{c:'#7048e8',a:'#fcc419',aura:'gold',acc:['halo','wings','staff','aura']}},
     {id:'s1000',n:'Triệu Phú Sao',d:'Tích lũy 1000 ⭐',b:'⭐',prog:()=>`${S.stars}/1000`,ok:()=>S.stars>=1000,look:{c:'#f08c00',a:'#fcc419',aura:'gold',acc:['crown','cape','aura']}},
+    // Combo liên tiếp trong Đại chiến
+    {id:'cmb5',n:'Combo Khởi Đầu',d:'Đúng liên tiếp 5 câu trong Đại chiến',b:'🔥5',prog:()=>`${S.bestCombo||0}/5`,ok:()=>(S.bestCombo||0)>=5,look:{c:'#e8590c',a:'#ffd43b',aura:'fire',acc:['flame','band']}},
+    {id:'cmb10',n:'Combo Mười Đòn',d:'Đúng liên tiếp 10 câu trong Đại chiến',b:'🔥10',prog:()=>`${S.bestCombo||0}/10`,ok:()=>(S.bestCombo||0)>=10,look:{c:'#e8590c',a:'#ffd43b',aura:'fire',acc:['flame','spiky','cape']}},
+    {id:'cmb15',n:'Combo Bất Diệt',d:'Đúng liên tiếp 15 câu trong Đại chiến',b:'🔥15',prog:()=>`${S.bestCombo||0}/15`,ok:()=>(S.bestCombo||0)>=15,look:{c:'#d9480f',a:'#ff922b',aura:'orange',acc:['flame','wings','aura']}},
+    {id:'cmb20',n:'Combo Vô Song',d:'Đúng liên tiếp 20 câu trong Đại chiến',b:'🔥20',prog:()=>`${S.bestCombo||0}/20`,ok:()=>(S.bestCombo||0)>=20,look:{c:'#d9480f',a:'#fcc419',aura:'gold',acc:['crown','wings','flame','aura']}},
+    // Dùng từng kỹ năng 5 lần khi trả lời đúng
+    ...SKILLS.map((s,t)=>({id:'sk'+t,n:`Bậc Thầy ${s.n.slice(s.n.indexOf(' ')+1)}`,d:`Dùng ${s.n.slice(s.n.indexOf(' ')+1)} 5 lần`,b:s.n.split(' ')[0],prog:()=>`${(S.skillUse||{})[t]||0}/5`,ok:()=>((S.skillUse||{})[t]||0)>=5,look:{c:['#2b8a3e','#1971c2','#1c7ed6','#e8590c','#f08c00','#0c8599','#7048e8','#495057','#e03131','#d6336c'][t],a:'#fcc419',aura:'gold',acc:['band','cape']}})),
+    // Đánh bại trùm
+    {id:'bossAll',n:'Diệt Gọn Sáu Trùm',d:'Thắng cả 6 trùm, mỗi thế giới một trùm',b:'👑',prog:()=>`${BOSSES.filter(id=>S.levels[id]>0).length}/6`,ok:()=>BOSSES.every(id=>S.levels[id]>0),look:{c:'#862e9c',a:'#fcc419',aura:'gold',acc:['crown','horns','cape','aura']}},
+    // Số màn đã thắng
+    {id:'lc10',n:'Người Chinh Phục',d:'Thắng 10 màn Đại chiến Stickman',b:'⚔️10',prog:()=>`${LEVELS.filter(lvStars).length}/10`,ok:()=>LEVELS.filter(lvStars).length>=10,look:{c:'#1971c2',a:'#74c0fc',acc:['band','sword']}},
+    {id:'lc30',n:'Đội Quân Bền Bỉ',d:'Thắng 30 màn Đại chiến Stickman',b:'⚔️30',prog:()=>`${LEVELS.filter(lvStars).length}/30`,ok:()=>LEVELS.filter(lvStars).length>=30,look:{c:'#1864ab',a:'#74c0fc',acc:['helmet','sword','cape']}},
+    {id:'lc60',n:'Đại Tướng Chinh Chiến',d:'Thắng 60 màn Đại chiến Stickman',b:'⚔️60',prog:()=>`${LEVELS.filter(lvStars).length}/60`,ok:()=>LEVELS.filter(lvStars).length>=60,look:{c:'#1864ab',a:'#ffd43b',aura:'gold',acc:['helmet','lsword','cape','aura']}},
+    // Thắng toàn bộ một thế giới
+    ...WORLDS.map((W,k)=>{ const [a,b]=worldRange(k); return {id:'wd'+k,n:`Chinh Phục ${W.short}`,d:`Thắng mọi màn của ${W.short}`,b:W.ic,prog:()=>`${LEVELS.slice(a,b).filter(lvStars).length}/${b-a}`,ok:()=>LEVELS.slice(a,b).every(lvStars),look:{c:'#2b8a3e',a:'#fcc419',aura:'gold',acc:['cape','shield','aura']}}; }),
+    // Cửa hàng và trang phục
+    {id:'shop5',n:'Nhà Sưu Tầm',d:'Mua 5 món trong Cửa hàng',b:'🛒',prog:()=>`${ownedN()}/5`,ok:()=>ownedN()>=5,look:{c:'#5f3dc4',a:'#9775fa',acc:['hat','scarf']}},
+    {id:'shop15',n:'Vua Cửa Hàng',d:'Mua 15 món trong Cửa hàng',b:'🛍️',prog:()=>`${ownedN()}/15`,ok:()=>ownedN()>=15,look:{c:'#5f3dc4',a:'#fcc419',aura:'violet',acc:['hat','scarf','aura']}},
+    {id:'skin1',n:'Thay Đồ Mới',d:'Mặc một bộ trang phục khác',b:'🎨',ok:()=>S.skin>0,look:{c:'#c2255c',a:'#faa2c1',acc:['mask','scarf']}},
+    // Cấp bậc và học đều
+    {id:'rankTop',n:'Đỉnh Cao Cấp Bậc',d:`Đạt cấp bậc cao nhất (${RANKS[RANKS.length-1].n})`,b:'👑',prog:()=>`${rankIdx()+1}/${RANKS.length}`,ok:()=>rankIdx()===RANKS.length-1,look:{c:'#c2255c',a:'#faa2c1',aura:'magenta',acc:['crown','halo','wings','aura']}},
+    {id:'st60',n:'Chuỗi 60 Ngày',d:'Học 60 ngày liên tiếp',b:'🔥60',prog:()=>`${S.bestStreak||0}/60`,ok:()=>(S.bestStreak||0)>=60,look:{c:'#e8590c',a:'#ffd43b',aura:'gold',acc:['flame','wings','cape','aura']}},
+    {id:'s3000',n:'Tỷ Phú Sao',d:'Tích lũy 3000 ⭐',b:'🌟',prog:()=>`${S.stars}/3000`,ok:()=>S.stars>=3000,look:{c:'#f08c00',a:'#ffec99',aura:'gold',acc:['crown','halo','cape','aura','bolt']}},
   ];
   return _ach;
 }
@@ -782,15 +830,27 @@ function mapNode(i){
   showModal(`<div class="minfo center">${L.boss?'<span class="tagB">👑 TRÙM</span>':''}
     <div class="monE">${enemySVG(L)}</div>
     <h2>Màn ${i+1}: ${L.name}</h2>
-    <p>${lvDesc(L)}</p><p>❤️ ${L.hp} máu • ⏱️ ${L.time} giây/câu</p>
+    <p>${lvDesc(L)}</p><p>❤️ ${L.hp*HP_UNIT} máu • ⏱️ ${L.time} giây/câu</p>
     <div style="font-size:28px">${'⭐'.repeat(st)}<span style="opacity:.25">${'⭐'.repeat(3-st)}</span></div>
     <div class="row"><button class="btn gray" onclick="closeModal()">Để sau</button><button class="btn green big" onclick="closeModal();startBattle(${i})">Chiến! ⚔️</button></div></div>`);
+}
+// Combo: đúng liên tiếp đủ số câu thì ra kỹ năng tương ứng. dmg tính theo thang máu (máu đối thủ = L.hp × HP_UNIT).
+const HP_UNIT=15;
+const SKILLS=[{from:1,n:'👊 Đấm liên hoàn',dmg:15,d:'Đấm đối thủ 3 lần liên tiếp.'},{from:2,n:'🦶 Đá xoáy',dmg:20,d:'Nhảy lên đá xoay vòng vào đối thủ. Có cung thì bắn mũi tên.'},{from:3,n:'⚔️ Kiếm ánh sáng',dmg:25,d:'Chém tạo luồng sáng.'},{from:4,n:'🔥 Cầu lửa',dmg:30,d:'Phóng quả cầu lửa bay tới đối thủ.'},{from:5,n:'⚡ Tia sét',dmg:35,d:'Triệu hồi sét đánh xuống đối thủ.'},{from:6,n:'🌪️ Lốc xoáy',dmg:40,d:'Tạo lốc xoáy cuốn đối thủ.'},{from:7,n:'👥 Phân thân',dmg:45,d:'Tạo 3 bản sao cùng tấn công.'},{from:8,n:'☄️ Thiên thạch',dmg:50,d:'Triệu hồi thiên thạch rơi xuống.'},{from:9,n:'🐉 Rồng lửa',dmg:70,d:'Triệu hồi rồng phun lửa thiêu đối thủ.'},{from:10,n:'💥 Tuyệt chiêu',dmg:100,d:'Tấn công toàn màn hình, làm chậm thời gian và rung màn hình.'}];
+const skillTier=streak=>{ let t=0; SKILLS.forEach((s,k)=>{ if(streak>=s.from) t=k; }); return t; };
+// Bảng giới thiệu kỹ năng, mở từ nút 📖 trên bản đồ
+function openSkillGuide(){
+  showModal(`<div class="minfo"><h2>📖 Kỹ năng chiến đấu</h2>
+    <p class="note">Trả lời đúng liên tiếp để mở kỹ năng mạnh hơn. Sai một câu thì chuỗi về 0, nhưng con vẫn chơi tiếp.</p>
+    <div class="skillList">${SKILLS.map(s=>`<div class="skillRow"><div class="skillN">${s.n}<small>${s.from===1?'Đúng 1 câu':`Đúng ${s.from} câu liên tiếp`}</small></div><div class="skillD">${s.d}<b>${s.dmg} HP</b></div></div>`).join('')}</div>
+    <div class="row"><button class="btn green" onclick="closeModal()">Đã hiểu! 👍</button></div></div>`);
 }
 function startBattle(i){
   stopAll();
   const L=LEVELS[i]; mapW=worldOf(i);
-  const look=heroLook();
-  G={mode:'battle',lv:i,L,hp:L.hp,hearts:3,count:0,earned:0,coins:0,queue:[],last:null,lock:false,streak:0,shield:hasShield(look)?1:0,pet:look.pet||'',petHint:look.pet?1:0};
+  const look=heroLook(), max=L.hp*HP_UNIT;
+  // Màn đã 3 ⭐ thì không nhận thêm xu nữa (sao vẫn nhận)
+  G={mode:'battle',lv:i,L,hp:max,max,hearts:3,count:0,earned:0,coins:0,noCoin:lvStars(L)>=3,weapon:look.acc.includes('bow')?'bow':'melee',queue:[],last:null,lock:false,streak:0,shield:hasShield(look)?1:0,pet:look.pet||'',petHint:look.pet?1:0};
   sessionStart('battle',`Màn ${i+1}: ${L.name} (${lvDesc(L)})`);
   $('#play').innerHTML=`
     <div class="hud"><button class="iconbtn" onclick="openMap()">✖</button><div class="pill" style="flex:1;text-align:center">Màn ${i+1}: ${L.name}</div><div class="pill" id="hearts"></div></div>
@@ -821,8 +881,8 @@ function usePet(){
 }
 function updBattle(){
   $('#hearts').textContent='❤️'.repeat(G.hearts)+'🤍'.repeat(3-G.hearts)+(G.shield?' 🛡️':'');
-  $('#hp').style.width=(G.hp/G.L.hp*100)+'%';
-  $('#hpTxt').textContent=`Máu: ${G.hp}/${G.L.hp}`;
+  $('#hp').style.width=(G.hp/G.max*100)+'%';
+  $('#hpTxt').textContent=`Máu: ${G.hp}/${G.max}`;
 }
 function nextBattle(){
   G.lock=false;
@@ -868,18 +928,19 @@ function onBattle(v,btn){
   } else { record(q.a,q.b,ok); fillQ(q); }
   if(ok){
     btn.classList.add('right'); $('#answers').classList.add('locked');
-    G.streak++; const power=G.streak>=3, lethal=G.hp<=1;
+    G.streak++; const tier=skillTier(G.streak), sk=SKILLS[tier], lethal=G.hp<=sk.dmg;
+    S.bestCombo=Math.max(S.bestCombo||0,G.streak); S.skillUse=S.skillUse||{}; S.skillUse[tier]=(S.skillUse[tier]||0)+1; save();
     SFX.ok(); speak();
     $('#combo').textContent = G.streak>=2 ? `🔥 Combo x${G.streak}` : '\u00a0';
-    if(power){
-      const sk=document.createElement('div'); sk.className='skill'; sk.textContent=pick(['⚡ CHƯỞNG TIA CHỚP!','⚡ SIÊU CHƯỞNG!','💥 CÚ ĐÁ SẤM SÉT!']);
-      $('#arena').appendChild(sk); setTimeout(()=>sk.remove(),1100);
+    if(tier>=1){
+      const badge=document.createElement('div'); badge.className='skill'; badge.textContent=sk.n+'!';
+      $('#arena').appendChild(badge); setTimeout(()=>badge.remove(),1100);
     }
-    G.arena.setPower(power);
-    G.arena.heroAttack(power,lethal,()=>SFX.hit());
-    G.hp--; const sp=G.L.sp||1; G.earned+=sp; addStars(sp); addCoins(1); flyStar(btn); updBattle();
+    G.arena.setPower(tier>=7);
+    G.arena.heroAttack({tier,dmg:sk.dmg,lethal,weapon:G.weapon},()=>SFX.hit());
+    G.hp=Math.max(0,G.hp-sk.dmg); const sp=G.L.sp||1; G.earned+=sp; addStars(sp); if(!G.noCoin) addCoins(1); flyStar(btn); updBattle();
     if(q.div && q.word) $('#fb').innerHTML=`<div class="sol">✔ Đúng rồi!</div>`;
-    if(G.hp<=0) later(winBattle,power?2000:1600);
+    if(G.hp<=0) later(winBattle,tier>=9?2600:tier>=7?2000:1600);
     else later(nextBattle,q.div&&q.word?1600:1200);
   } else {
     if(btn) btn.classList.add('wrong');
@@ -897,15 +958,15 @@ function onBattle(v,btn){
   }
 }
 function winBattle(){
-  const i=G.lv, L=G.L, r=G.hearts, wasLocked=!unlocked(i+1)&&i+1<LEVELS.length;
+  const i=G.lv, L=G.L, r=G.hearts, wasLocked=!unlocked(i+1)&&i+1<LEVELS.length, noCoin=G.noCoin;
   S.levels[L.id]=Math.max(lvStars(L),r); save();
-  addStars(r*2); addCoins(r*3+(L.boss?10:0)); const earned=G.earned+r*2, coins=G.coins;
+  addStars(r*2); if(!noCoin) addCoins(r*3+(L.boss?10:0)); const earned=G.earned+r*2, coins=G.coins;
   setResult(`Thắng (còn ${r} ❤️)`);
   stopAll();
   const btns=[{t:'Chơi lại 🔁',c:'orange',f:()=>startBattle(i)},{t:'Bản đồ 🗺️',c:'purple',f:()=>openMap()}];
   if(i+1<LEVELS.length) btns.unshift({t:'Màn tiếp ▶',c:'green',f:()=>startBattle(i+1)});
   if(wasLocked){ mapWalk=i+1; mapW=worldOf(i+1); }
-  let text=`<b>${esc(nick())}</b> đã hạ gục <b>${L.name}</b>!<br>Còn ${'❤️'.repeat(r)} • Nhận <b>${earned} ⭐</b> và <b>${coins} 🪙</b>`;
+  let text=`<b>${esc(nick())}</b> đã hạ gục <b>${L.name}</b>!<br>Còn ${'❤️'.repeat(r)} • Nhận <b>${earned} ⭐</b>${noCoin?' (màn đã 3 ⭐ nên không nhận thêm 🪙)':` và <b>${coins} 🪙</b>`}`;
   if(wasLocked) text+=`<br>🔓 Đã mở khóa màn ${i+2}: <b>${LEVELS[i+1].name}</b>`;
   const NW_=WORLDS.find(w=>w.from===i+1); if(wasLocked&&NW_) text+=`<br>🗺️ Mở ra <b>${NW_.n}</b>!`;
   if(i===LEVELS.length-1) text+=`<br>🏆 <b>${esc(nick())}</b> là <b>HUYỀN THOẠI PHÉP CHIA</b>!`;

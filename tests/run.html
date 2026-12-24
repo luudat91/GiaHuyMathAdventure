@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><title>Test migrate</title></head>
+<body>
+<pre id="out">Đang chạy...</pre>
+<!-- Chạy tests/migrate.test.js trong trình duyệt khi máy không có Node.js. Mở qua http (không mở file:// trực tiếp). -->
+<script>var module={exports:{}};</script>
+<script src="../js/storage.js"></script>
+<script>
+(function(){
+  const storage = module.exports, cases = [];
+  const eq = (a,b) => {
+    if(a===b) return true;
+    if(typeof a!=='object' || typeof b!=='object' || !a || !b || Array.isArray(a)!==Array.isArray(b)) return false;
+    const ka=Object.keys(a), kb=Object.keys(b);
+    return ka.length===kb.length && ka.every(k=>Object.prototype.hasOwnProperty.call(b,k) && eq(a[k],b[k]));
+  };
+  const fail = m => { throw new Error(m); };
+  const assert = {
+    ok:(v,m)=>v||fail(m||'expected truthy'),
+    strictEqual:(a,b)=>a===b||fail(`${JSON.stringify(a)} !== ${JSON.stringify(b)}`),
+    deepStrictEqual:(a,b)=>eq(a,b)||fail(`${JSON.stringify(a)}\n  khác\n${JSON.stringify(b)}`),
+    throws:f=>{ try{ f(); }catch(e){ return; } fail('expected throw'); },
+  };
+  const readSync = p => { const x=new XMLHttpRequest(); x.open('GET',p,false); x.send(); return x.responseText; };
+  const mods = {
+    'node:test': (n,f)=>cases.push([n,f]), 'node:assert': assert, '../js/storage.js': storage,
+    fs: {readFileSync: p=>readSync(p)}, path: {join: (...a)=>a.join('/')},
+  };
+  window.require = n => mods[n];
+  window.__run = () => {
+    const res = cases.map(([n,f])=>{ try{ f(); return '✔ '+n; }catch(e){ return '✘ '+n+'\n    '+e.message; } });
+    const bad = res.filter(r=>r[0]==='✘').length;
+    document.getElementById('out').textContent = res.join('\n')+`\n\n${cases.length-bad}/${cases.length} đạt`;
+    return {pass:cases.length-bad, fail:bad, res};
+  };
+})();
+</script>
+<script>
+new Function('require','__dirname', readTestSrc())(window.require, '.');
+function readTestSrc(){ const x=new XMLHttpRequest(); x.open('GET','migrate.test.js',false); x.send(); return x.responseText; }
+window.__result = __run();
+</script>
+</body>
+</html>

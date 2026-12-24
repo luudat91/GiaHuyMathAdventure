@@ -37,9 +37,17 @@ const RIG = (()=>{
   const HURT   = P({lean:-22,dx:-14,tilt:-16,ra1:130,ra2:35,la1:-140,la2:-30,rl1:32,rl2:0,ll1:-8,ll2:0});
   const DEAD   = P({rot:-86,dx:-12,lean:-10,tilt:-20,ra1:150,ra2:20,la1:-150,la2:-20,rl1:12,rl2:0,ll1:-12,ll2:0});
   const BLOCK  = P({lean:-6,dx:-6,la1:88,la2:-8,ra1:10,ra2:50,rl1:30,ll1:-30});
+  const KICK_UP  = P({lean:-4,dy:-18,ra1:-60,ra2:30,la1:-70,la2:20,rl1:105,rl2:-5,ll1:-18,ll2:10});
+  const KICK_EXT = P({lean:8,dy:-22,ra1:-50,ra2:20,la1:-70,la2:20,rl1:120,rl2:0,ll1:-18,ll2:10});
+  const SLASH_UP   = P({lean:-6,dx:-6,ra1:-150,ra2:-10,la1:-40,la2:10,rl1:30,rl2:-6,ll1:-30,ll2:10});
+  const SLASH_DOWN = P({lean:26,dx:26,ra1:110,ra2:-5,la1:-50,la2:20,rl1:50,rl2:-10,ll1:-35,ll2:12});
+  const ZAP    = P({lean:-2,dy:-6,ra1:172,ra2:-10,la1:-172,la2:-10,rl1:15,rl2:-20,ll1:-15,ll2:-20});
   const ONCE = {
     attack: {dur:.45, keys:[[0,IDLE],[.25,WIND],[.5,STRIKE],[.75,STRIKE],[1,IDLE]]},
+    kick:   {dur:.7,  keys:[[0,IDLE],[.25,KICK_UP],[.45,KICK_EXT],[.7,KICK_EXT],[1,IDLE]]},
+    slash:  {dur:.55, keys:[[0,IDLE],[.15,SLASH_UP],[.4,SLASH_DOWN],[.7,SLASH_DOWN],[1,IDLE]]},
     skill:  {dur:.95, keys:[[0,IDLE],[.2,CROUCH],[.45,JUMP],[.62,BLAST],[.85,BLAST],[1,IDLE]]},
+    zap:    {dur:.9,  keys:[[0,IDLE],[.25,CROUCH],[.45,ZAP],[.85,ZAP],[1,IDLE]]},
     hurt:   {dur:.5,  keys:[[0,IDLE],[.2,HURT],[.55,HURT],[1,IDLE]]},
     block:  {dur:.55, keys:[[0,IDLE],[.2,BLOCK],[.65,BLOCK],[1,IDLE]]},
     dead:   {dur:1.1, keys:[[0,IDLE],[.22,HURT],[1,DEAD]], hold:true},
@@ -53,11 +61,15 @@ const RIG = (()=>{
   const shade = (hex,p) => { const n=parseInt(hex.slice(1),16), f=v=>Math.round(p<0?v*(1+p):v+(255-v)*p);
     return '#'+[n>>16&255,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join(''); };
   const AURA = {gold:['#fff9db','#fcc419','#fcc419'], blue:['#e7f5ff','#4dabf7','#4dabf7'], dark:['#f3d9fa','#862e9c','#c92a2a'],
-    green:['#ebfbee','#40c057','#40c057'], pink:['#fff0f6','#f783ac','#f783ac']};
+    green:['#ebfbee','#40c057','#40c057'], pink:['#fff0f6','#f783ac','#f783ac'],
+    fire:['#fff5f5','#ff6b6b','#e03131'], violet:['#f8f0fc','#9775fa','#7048e8'], teal:['#e6fcf5','#20c997','#0ca678'],
+    orange:['#fff4e6','#ff922b','#e8590c'], silver:['#ffffff','#ced4da','#868e96'], lime:['#f4fce3','#94d82d','#74b816'],
+    navy:['#d0ebff','#364fc7','#1c3fa0'], ice:['#e3fafc','#66d9e8','#15aabf'], magenta:['#fff0f6','#d6336c','#a61e4d'],
+    aurora:['#e5dbff','#38d9a9','#3b5bdb']};
   const ellD = (cx,cy,rx,ry) => `M${cx-rx} ${cy} a${rx} ${ry} 0 1 0 ${2*rx} 0 a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
   const starD = (cx,cy,R,r) => { let d=''; for(let i=0;i<10;i++){ const t=-Math.PI/2+i*Math.PI/5, k=i%2?r:R; d+=(i?'L':'M')+(cx+Math.cos(t)*k).toFixed(1)+' '+(cy+Math.sin(t)*k).toFixed(1); } return d+'Z'; };
   // Hình dùng chung cho SVG (stick) và canvas, toạ độ theo khung SVG 100x130. Mỗi phần: {d, f: màu tô, s: màu viền, w: độ dày, o: độ mờ}
-  const COVER = ['hat','helmet','spacehelm','pirate','cap','spiky','flame'];
+  const COVER = ['hat','helmet','spacehelm','pirate','cap','spiky','flame','santa','beanie','chef','viking','tophat','propeller'];
   const SHAPES = {
     cap: a => [{d:'M35 17 Q35 4 50 4 Q65 4 65 17Z',f:a},{d:'M60 15 Q72 13 76 17 Q66 19 58 17Z',f:shade(a,-.25)}],
     ears: c => [{d:'M37 14 L37 -3 L47 8Z',f:c},{d:'M63 14 L63 -3 L53 8Z',f:c},{d:'M39 10 L39 1 L45 8Z',f:'#ffc9c9'},{d:'M61 10 L61 1 L55 8Z',f:'#ffc9c9'}],
@@ -65,6 +77,57 @@ const RIG = (()=>{
     spear: (x,y) => [{d:`M${x-5} ${y+16} L${x+10} ${y-40}`,s:'#a5673f',w:3.5},{d:`M${x+7} ${y-37} L${x+14} ${y-56} L${x+15} ${y-35}Z`,f:'#dee2e6',s:'#868e96',w:1.2},{d:ellD(x+9.5,y-34,2.6,2.6),f:'#e03131'}],
     lsword: (x,y) => { const b=`M${x} ${y} L${x+12} ${y-38}`; return [{d:b,s:'#74c0fc',w:9,o:.35},{d:b,s:'#d0ebff',w:5},{d:b,s:'#fff',w:2},{d:`M${x-6} ${y-5} L${x+8} ${y-1}`,s:'#fcc419',w:3.5}]; },
     shield2: (x,y) => [{d:ellD(x,y,13,13),f:'#c92a2a',s:'#fcc419',w:3},{d:starD(x,y,6.5,2.8),f:'#fcc419'}],
+    // Mũ/tóc (toạ độ khung đầu, tâm (50,23))
+    santa: () => [{d:'M35 14 Q48 8 63 -4 Q60 6 65 14Z',f:'#e03131'},{d:'M33 13 Q50 7 67 13 L67 18 Q50 13 33 18Z',f:'#fff'},{d:ellD(63,-5,3.5,3.5),f:'#fff'}],
+    bunny: () => [{d:'M40 14 Q34 -18 42 -20 Q48 -16 46 14Z',f:'#fff',s:'#ced4da',w:1},{d:'M42 12 Q39 -10 42 -13 Q44 -8 44 12Z',f:'#ffc9c9'},
+      {d:'M60 14 Q66 -18 58 -20 Q52 -16 54 14Z',f:'#fff',s:'#ced4da',w:1},{d:'M58 12 Q61 -10 58 -13 Q56 -8 56 12Z',f:'#ffc9c9'}],
+    beanie: () => [{d:'M35 19 Q35 3 50 3 Q65 3 65 19Z',f:'#e8590c'},{d:'M35 12 L65 12 M35 16 L65 16',s:'#ffd8a8',w:1.6},{d:ellD(50,3,4,4),f:'#fff'}],
+    flowers: () => [{d:'M34 14 Q40 6 50 7 Q60 6 66 14',s:'#40c057',w:1.8},{d:ellD(38,9,3.2,3.2),f:'#ff6b6b'},{d:ellD(50,5,3.6,3.6),f:'#ffd43b'},
+      {d:ellD(62,9,3.2,3.2),f:'#da77f2'},{d:ellD(44,14,2.2,2.2),f:'#ff8787'},{d:ellD(57,14,2.2,2.2),f:'#fcc2d7'}],
+    chef: () => [{d:'M36 16 Q28 2 38 -2 Q40 -12 50 -10 Q60 -12 62 -2 Q72 2 64 16Z',f:'#fff',s:'#ced4da',w:1},{d:'M36 13 L64 13 L64 19 L36 19Z',f:'#f1f3f5',s:'#ced4da',w:1}],
+    viking: () => [{d:'M35 18 A15 15 0 0 1 65 18 Z',f:'#8d6e63',s:'#4e342e',w:1.5},{d:'M36 13 Q28 4 26 -8 Q34 0 40 4Z',f:'#fff9db',s:'#868e96',w:1},
+      {d:'M64 13 Q72 4 74 -8 Q66 0 60 4Z',f:'#fff9db',s:'#868e96',w:1},{d:'M36 13 L64 13',s:'#fcc419',w:2}],
+    tophat: () => [{d:'M38 14 L38 -12 L62 -12 L62 14Z',f:'#212529'},{d:ellD(50,14,20,3.5),f:'#212529'},{d:'M38 7 L62 7 L62 11 L38 11Z',f:'#e03131'}],
+    propeller: () => [{d:'M35 17 Q35 6 50 6 Q65 6 65 17Z',f:'#ff922b'},{d:'M50 6 L50 1',s:'#495057',w:2},{d:ellD(43,0,7,2),f:'#ffd43b'},{d:ellD(57,0,7,2),f:'#ffd43b'},{d:ellD(50,1,2,2),f:'#e03131'}],
+    antenna: () => [{d:'M42 12 L36 -8 M58 12 L64 -8',s:'#495057',w:2},{d:ellD(36,-9,3,3),f:'#fa5252'},{d:ellD(64,-9,3,3),f:'#fa5252'}],
+    bowhead: () => [{d:'M64 12 L56 6 L56 18Z',f:'#f06595',s:'#a61e4d',w:1},{d:'M64 12 L72 6 L72 18Z',f:'#f06595',s:'#a61e4d',w:1},{d:ellD(64,12,2.4,2.4),f:'#c2255c'}],
+    // Áo choàng/lưng (toạ độ thân, a = màu phụ của trang phục)
+    tattered: () => [{d:'M45 40 Q24 70 25 100 L32 93 L37 101 L43 92 L49 101 L55 93 L61 100 L64 92 Q72 66 55 40Z',f:'#495057',s:'#343a40',w:1}],
+    fur: () => [{d:'M44 40 Q28 74 30 98 L62 96 Q68 72 56 40Z',f:'#8d6e63'},{d:ellD(38,40,6,4.5),f:'#fff9db'},{d:ellD(50,38,7,4.5),f:'#fff9db'},{d:ellD(62,40,6,4.5),f:'#fff9db'}],
+    batwings: () => [{d:'M47 44 Q28 22 6 30 Q12 36 8 44 Q16 42 18 50 Q28 44 36 52 Q42 50 47 54Z',f:'#343a40',s:'#212529',w:1},
+      {d:'M53 44 Q72 22 94 30 Q88 36 92 44 Q84 42 82 50 Q72 44 64 52 Q58 50 53 54Z',f:'#343a40',s:'#212529',w:1}],
+    jetpack: () => [{d:'M34 42 L42 42 L42 68 L34 68Z',f:'#adb5bd',s:'#495057',w:1.2},{d:'M58 42 L66 42 L66 68 L58 68Z',f:'#adb5bd',s:'#495057',w:1.2},
+      {d:'M35 68 Q38 82 41 68Z',f:'#ff922b'},{d:'M59 68 Q62 82 65 68Z',f:'#ff922b'}],
+    streamer: a => [{d:'M46 40 Q28 44 22 62 Q30 54 40 56',s:a,w:4},{d:'M54 40 Q72 44 78 62 Q70 54 60 56',s:a,w:4}],
+    kingmantle: () => [{d:'M42 40 Q20 76 22 102 L66 102 Q70 74 58 40Z',f:'#7048e8'},{d:'M22 102 L66 102',s:'#fcc419',w:3},{d:'M40 40 Q50 48 60 40',s:'#fcc419',w:3}],
+    butterfly: a => [{d:ellD(32,48,13,10),f:a,o:.9},{d:ellD(68,48,13,10),f:a,o:.9},{d:ellD(36,66,8,6),f:a,o:.8},{d:ellD(64,66,8,6),f:a,o:.8},
+      {d:ellD(30,46,3,3),f:'#fff'},{d:ellD(70,46,3,3),f:'#fff'}],
+    backpack: a => [{d:'M36 42 L64 42 L64 72 Q64 76 60 76 L40 76 Q36 76 36 72Z',f:a,s:'#495057',w:1.5},{d:'M40 58 L60 58 L60 70 L40 70Z',f:shade(a,-.2),s:'#495057',w:1}],
+    shell: a => [{d:'M32 74 Q32 40 50 40 Q68 40 68 74Z',f:a,s:'#2b8a3e',w:1.5},{d:ellD(42,52,4,3),f:'#8ce99a',o:.7},{d:ellD(58,52,4,3),f:'#8ce99a',o:.7},{d:ellD(50,62,4,3),f:'#8ce99a',o:.7}],
+    leafcape: () => [{d:'M45 40 Q22 60 26 96 Q40 88 48 98 Q58 84 62 96 Q70 70 56 40Z',f:'#2b8a3e'},{d:'M48 50 Q44 74 46 94',s:'#8ce99a',w:1.2}],
+    // Vũ khí cầm tay phải (x,y = vị trí tay, vũ khí đi lên trên)
+    axe: (x,y) => [{d:`M${x-2} ${y+8} L${x+6} ${y-30}`,s:'#8d6e63',w:4},{d:`M${x+5} ${y-30} Q${x+22} ${y-42} ${x+20} ${y-22} Q${x+14} ${y-24} ${x+5} ${y-20}Z`,f:'#adb5bd',s:'#495057',w:1.2}],
+    mace: (x,y) => [{d:`M${x-2} ${y+8} L${x+6} ${y-26}`,s:'#8d6e63',w:4},{d:starD(x+6,y-34,10,6),f:'#495057'},{d:ellD(x+6,y-34,6,6),f:'#868e96',s:'#343a40',w:1.2}],
+    dagger: (x,y) => [{d:`M${x-2} ${y+8} L${x+2} ${y-2}`,s:'#5c3d2e',w:4},{d:`M${x-6} ${y} L${x+8} ${y-4}`,s:'#fcc419',w:3},{d:`M${x+2} ${y-4} L${x+10} ${y-24} L${x+14} ${y-22} L${x+6} ${y-2}Z`,f:'#dee2e6',s:'#868e96',w:1}],
+    katana: (x,y) => [{d:`M${x-3} ${y+6} L${x+1} ${y-3}`,s:'#212529',w:5},{d:`M${x-6} ${y-2} L${x+6} ${y-5}`,s:'#e03131',w:3.5},
+      {d:`M${x+1} ${y-2} Q${x+18} ${y-30} ${x+24} ${y-50}`,s:'#dee2e6',w:3.5},{d:`M${x+1} ${y-2} Q${x+18} ${y-30} ${x+24} ${y-50}`,s:'#fff',w:1}],
+    scythe: (x,y) => [{d:`M${x-2} ${y+12} L${x+10} ${y-44}`,s:'#6d4c41',w:3.5},{d:`M${x+10} ${y-44} Q${x+36} ${y-40} ${x+26} ${y-20}`,s:'#868e96',w:5},{d:`M${x+10} ${y-44} Q${x+34} ${y-40} ${x+26} ${y-20}`,s:'#e9ecef',w:1.6}],
+    wand: (x,y) => [{d:`M${x-2} ${y+10} L${x+6} ${y-26}`,s:'#845ef7',w:3.5},{d:starD(x+7,y-32,6.5,2.8),f:'#ffd43b',s:'#f08c00',w:1}],
+    lollipop: (x,y) => [{d:`M${x-1} ${y+6} L${x+5} ${y-24}`,s:'#fff',w:3.5},{d:ellD(x+7,y-32,9,9),f:'#ff8787',s:'#fff',w:2.5},{d:ellD(x+7,y-32,4.5,4.5),s:'#fff',w:1.4}],
+    trident: (x,y) => [{d:`M${x+6} ${y+12} L${x+6} ${y-30}`,s:'#8d6e63',w:3.5},{d:`M${x+6} ${y-30} Q${x} ${y-30} ${x-1} ${y-44} M${x+6} ${y-30} Q${x+12} ${y-30} ${x+13} ${y-44} M${x+6} ${y-30} L${x+6} ${y-48}`,s:'#adb5bd',w:3}],
+    firesword: (x,y) => { const b=`M${x} ${y} L${x+12} ${y-38}`; return [{d:b,s:'#ff922b',w:9,o:.35},{d:b,s:'#ffe066',w:5},{d:b,s:'#fff',w:2},{d:`M${x-6} ${y-5} L${x+8} ${y-1}`,s:'#e03131',w:3.5}]; },
+    icesword: (x,y) => [{d:`M${x+1} ${y-4} L${x+7} ${y-40} L${x+13} ${y-4}Z`,f:'#a5d8ff',s:'#1c7ed6',w:1.2},{d:`M${x-5} ${y-4} L${x+15} ${y-4}`,s:'#4dabf7',w:3.5},{d:`M${x-2} ${y+6} L${x+2} ${y-4}`,s:'#495057',w:3.5}],
+    // Khiên tay trái (x,y = tâm khiên)
+    kite: (x,y) => [{d:`M${x-11} ${y-12} L${x+11} ${y-12} L${x+11} ${y+2} Q${x+10} ${y+12} ${x} ${y+16} Q${x-10} ${y+12} ${x-11} ${y+2}Z`,f:'#1c7ed6',s:'#fff',w:2}],
+    heart: (x,y) => [{d:`M${x} ${y+10} C${x-14} ${y+2} ${x-12} ${y-12} ${x-5} ${y-11} C${x-2} ${y-11} ${x} ${y-8} ${x} ${y-5} C${x} ${y-8} ${x+2} ${y-11} ${x+5} ${y-11} C${x+12} ${y-12} ${x+14} ${y+2} ${x} ${y+10}Z`,f:'#f06595',s:'#a61e4d',w:1.5}],
+    starshield: (x,y) => [{d:starD(x,y,12,5.5),f:'#ffd43b',s:'#f08c00',w:1.5},{d:ellD(x,y,3,3),f:'#e03131'}],
+    wood: (x,y) => [{d:ellD(x,y,12,12),f:'#a0673f',s:'#5c3d2e',w:2.5},{d:`M${x-10} ${y-3} L${x+10} ${y-3} M${x-10} ${y+4} L${x+10} ${y+4}`,s:'#6d4220',w:1.5},{d:ellD(x,y,2,2),f:'#ced4da'}],
+    bubble: (x,y) => [{d:ellD(x,y,12,12),f:'#a5f3fc',s:'#22b8cf',w:1.5,o:.55},{d:`M${x-6} ${y-4} Q${x-6} ${y-8} ${x-2} ${y-9}`,s:'#fff',w:2}],
+    leaf: (x,y) => [{d:`M${x} ${y-13} Q${x+13} ${y-4} ${x} ${y+13} Q${x-13} ${y-4} ${x} ${y-13}Z`,f:'#40c057',s:'#2b8a3e',w:1.5},{d:`M${x} ${y-10} L${x} ${y+10}`,s:'#d8f5a2',w:1.2}],
+    gear: (x,y) => [{d:starD(x,y,13,10),f:'#adb5bd',s:'#495057',w:1.2},{d:ellD(x,y,6,6),f:'#868e96'},{d:ellD(x,y,2.5,2.5),f:'#343a40'}],
+    crystal: (x,y) => [{d:`M${x} ${y-13} L${x+11} ${y-6} L${x+11} ${y+6} L${x} ${y+13} L${x-11} ${y+6} L${x-11} ${y-6}Z`,f:'#66d9e8',s:'#0b7285',w:1.5},{d:`M${x} ${y-13} L${x} ${y+13} M${x-11} ${y-6} L${x+11} ${y+6}`,s:'#e3fafc',w:1,o:.8}],
+    rune: (x,y) => [{d:ellD(x,y,12,12),f:'#7048e8',s:'#fcc419',w:2},{d:`M${x-4} ${y-5} L${x} ${y+5} L${x+4} ${y-5} M${x-2} ${y} L${x+2} ${y}`,s:'#fff',w:1.8}],
+    fireshield: (x,y) => [{d:ellD(x,y,12,12),f:'#e8590c',s:'#ffd43b',w:2},{d:`M${x-6} ${y+4} Q${x-4} ${y-6} ${x} ${y-7} Q${x+3} ${y-2} ${x+6} ${y+4} Q${x} ${y+9} ${x-6} ${y+4}Z`,f:'#ffd43b'}],
     heroHair: (h,dk) => [{d:'M37 17 Q37 5 49 5 Q46 8 47 11 Q52 3 61 7 Q57 9 58 12 Q64 10 64 18 Q58 11 50 12 Q43 11 37 17Z',f:h,s:dk,w:1.2}],
     heroEyes: blink => blink ? [{d:'M41 23.5 L48 23.5 M53 23.5 L60 23.5',s:'#1c1c3c',w:2}] :
       [{d:ellD(44.5,23,4,4.7),f:'#fff'},{d:ellD(56.5,23,4,4.7),f:'#fff'},{d:ellD(45.6,23.6,2.4,3),f:'#1c1c3c'},{d:ellD(57.6,23.6,2.4,3),f:'#1c1c3c'},
@@ -73,6 +136,31 @@ const RIG = (()=>{
       {d:ellD(40.5,28.8,2.6,1.5),f:'#ff8787',o:.6},{d:ellD(60.5,28.8,2.6,1.5),f:'#ff8787',o:.6}],
     heroShine: () => [{d:ellD(44,15.5,4.5,2.4),f:'#fff',o:.28}],
     belt: a => [{d:'M44 70 L56 70',s:a,w:4.5},{d:'M54 71 L59 79 M54 71 L56.5 80',s:a,w:2.2}],
+  };
+  // Danh sách phụ kiện theo vị trí: renderer (canvas và SVG) chỉ cần lặp qua các danh sách này
+  const HEAD_ACC   = ['santa','bunny','beanie','flowers','chef','viking','tophat','propeller','antenna','bowhead'];
+  const BACK_ACC   = ['tattered','fur','batwings','jetpack','streamer','kingmantle','butterfly','backpack','shell','leafcape'];
+  const WEAPON_ACC = ['hammer','spear','lsword','axe','mace','dagger','katana','scythe','wand','lollipop','trident','firesword','icesword'];
+  const SHIELD_ACC = ['shield2','kite','heart','starshield','wood','bubble','leaf','gear','crystal','rune','fireshield'];
+  // Kiểu thân (look.st): hoạ tiết trên thân trang phục, vẽ sau dây lưng. a = màu phụ, c = màu thân, dk = màu tối
+  const STYLES = {
+    armor:   (a,c,dk) => [{d:'M44 40 Q50 44 56 40 L57 62 Q50 67 43 62Z',f:'#adb5bd',s:'#495057',w:1},{d:'M50 45 L50 64',s:'#868e96',w:1}],
+    robe:    (a,c,dk) => [{d:'M42 40 Q50 52 58 40',s:a,w:2.2},{d:'M50 50 L50 74',s:a,w:1.4},{d:'M44 72 L56 72',s:a,w:1.6}],
+    stripes: (a,c,dk) => [{d:'M45 46 L55 46 M45 53 L55 53 M45 60 L55 60 M45 67 L55 67',s:a,w:2}],
+    sash:    (a,c,dk) => [{d:'M43 40 L58 70',s:a,w:3},{d:'M58 70 L62 76',s:a,w:2}],
+    hoodie:  (a,c,dk) => [{d:'M46 62 L54 62 L54 67 Q50 70 46 67Z',f:shade(c,-.2),s:dk,w:.8},{d:'M48 42 L47 52 M52 42 L53 52',s:a,w:1}],
+    mech:    (a,c,dk) => [{d:'M45 44 L55 44 L55 60 L45 60Z',f:'#adb5bd',s:'#495057',w:1},{d:ellD(50,52,1.6,1.6),f:a}],
+    flower:  (a,c,dk) => [{d:ellD(50,54,4,4),f:a},{d:ellD(50,54,1.5,1.5),f:'#fff'}],
+    star:    (a,c,dk) => [{d:starD(50,54,4.5,2),f:a,s:'#f08c00',w:.8}],
+    scale:   (a,c,dk) => [{d:'M45 48 Q47.5 45.5 50 48 Q52.5 45.5 55 48 M45 55 Q47.5 52.5 50 55 Q52.5 52.5 55 55 M45 62 Q47.5 59.5 50 62 Q52.5 59.5 55 62',s:a,w:1.2}],
+    // Kiểu thân cho trang phục cũ (mỗi bộ một kiểu riêng)
+    lightning: (a,c,dk) => [{d:'M53 41 L45 53 L51 53 L46 66 L57 50 L51 50 L55 41Z',f:a,s:dk,w:.6}],
+    chain:   (a,c,dk) => { const L=[]; for(let y=44;y<66;y+=5) for(let x=45;x<=55;x+=5) L.push({d:ellD(x+((y/5)%2?2.5:0),y,2.2,2.2),s:'#868e96',w:.8}); return L; },
+    wave:    (a,c,dk) => [{d:'M43 46 Q46.5 43 50 46 Q53.5 49 57 46 M43 54 Q46.5 51 50 54 Q53.5 57 57 54 M43 62 Q46.5 59 50 62 Q53.5 65 57 62',s:a,w:1.4}],
+    camo:    (a,c,dk) => [{d:ellD(46,48,3.5,2.5),f:a,o:.75},{d:ellD(55,56,4,2.8),f:a,o:.75},{d:ellD(47,64,3,2),f:a,o:.75}],
+    diamond: (a,c,dk) => [{d:'M50 42 L56 52 L50 64 L44 52Z',f:a,s:'#fff',w:.8,o:.85}],
+    checker: (a,c,dk) => [{d:'M44 42 L50 42 L50 48 L44 48Z',f:a},{d:'M50 48 L56 48 L56 54 L50 54Z',f:a},{d:'M44 54 L50 54 L50 60 L44 60Z',f:a},{d:'M50 60 L56 60 L56 66 L50 66Z',f:a}],
+    rainbow: (a,c,dk) => [{d:'M44 52 Q50 46 56 52',s:'#ff6b6b',w:1.6},{d:'M43 56 Q50 49 57 56',s:'#ffd43b',w:1.6},{d:'M42 60 Q50 52 58 60',s:'#40c057',w:1.6},{d:'M41 64 Q50 55 59 64',s:'#4dabf7',w:1.6}],
   };
   const svgShapes = list => list.map(p=>`<path d="${p.d}" fill="${p.f||'none'}"${p.s?` stroke="${p.s}" stroke-width="${p.w}" stroke-linecap="round" stroke-linejoin="round"`:''}${p.o!=null?` opacity="${p.o}"`:''}/>`).join('');
   function drawShapes(ctx,list){
@@ -135,6 +223,7 @@ const RIG = (()=>{
         ctx.moveTo(45,42); ctx.quadraticCurveTo(26-wv,80,30-wv*1.6,100); ctx.lineTo(62-wv,98); ctx.quadraticCurveTo(66,76,56,42); ctx.closePath(); ctx.fill();
         ctx.globalAlpha/=.92;
       }
+      for(const k of BACK_ACC) if(A.has(k)) drawShapes(ctx,SHAPES[k](a));
     });
     inHead(()=>{
       if(A.has('spiky')){ fill(ctx,'M36 24 L26 6 L41 13 L44 -6 L52 10 L62 -4 L61 12 L76 6 L65 26Z',h); stroke(ctx,'M36 24 L26 6 L41 13 L44 -6 L52 10 L62 -4 L61 12 L76 6 L65 26Z','#e67700',1.5); }
@@ -153,6 +242,7 @@ const RIG = (()=>{
     ctx.strokeStyle=c; ctx.lineWidth=7; limbs(); ctx.stroke();
     if(look.hero){
       inTorso(()=>drawShapes(ctx,SHAPES.belt(a)));
+      if(look.st && STYLES[look.st]) inTorso(()=>drawShapes(ctx,STYLES[look.st](a,c,dk)));
       ctx.fillStyle=dk; for(const f of [J.lf,J.rf]){ ell(ctx,f[0]+1.5,f[1]+.5,5.5,3); ctx.fill(); }
       for(const f of [J.lh,J.rh]){ ctx.fillStyle=c; circ(ctx,f[0],f[1],4); ctx.fill(); ctx.strokeStyle=dk; ctx.lineWidth=1.8; ctx.stroke(); }
     }
@@ -181,6 +271,7 @@ const RIG = (()=>{
       if(A.has('horns')) for(const d of ['M39 13 L31 -4 L45 9Z','M61 13 L69 -4 L55 9Z']){ fill(ctx,d,'#f1f3f5'); stroke(ctx,d,'#868e96',1); }
       if(A.has('pirate')){ fill(ctx,'M31 14 Q50 -6 69 14 Q50 7 31 14Z','#212529'); txt(ctx,'☠',50,10,8,'#fff'); }
       if(A.has('beard')) fill(ctx,'M41 29 Q50 50 59 29 Q50 34 41 29Z','#f1f3f5');
+      for(const k of HEAD_ACC) if(A.has(k)) drawShapes(ctx,SHAPES[k](a));
     });
     // vũ khí theo bàn tay (toạ độ SVG gốc: tay trước ở (69,66) góc 45°, tay sau ở (31,66) góc -45°)
     inHand(J.rh,J.rfa,45,69,66,()=>{
@@ -190,16 +281,16 @@ const RIG = (()=>{
         const g=ctx.createRadialGradient(73,35,0,73,35,6.5); g.addColorStop(0,'#fff'); g.addColorStop(.6,'#74c0fc'); g.addColorStop(1,'#1c7ed6');
         ctx.fillStyle=g; circ(ctx,73,35,6.5); ctx.fill();
       }
-      for(const k of ['hammer','spear','lsword']) if(A.has(k)){ ctx.save(); ctx.translate(69,66); ctx.rotate(.3); ctx.translate(-69,-66); drawShapes(ctx,SHAPES[k](69,66)); ctx.restore(); }
+      for(const k of WEAPON_ACC) if(A.has(k)){ ctx.save(); ctx.translate(69,66); ctx.rotate(.3); ctx.translate(-69,-66); drawShapes(ctx,SHAPES[k](69,66)); ctx.restore(); }
       if(st.swing && (A.has('lsword')||A.has('hammer')||A.has('spear'))){ ctx.globalAlpha*=.35; stroke(ctx,'M79 30 Q98 52 84 76','#fff',6); ctx.globalAlpha/=.35; }
     });
     inHand(J.lh,J.lfa,-45,31,66,()=>{
       if(A.has('shield')){ ctx.fillStyle='#868e96'; circ(ctx,31,66,11); ctx.fill(); ctx.strokeStyle='#495057'; ctx.lineWidth=2.5; ctx.stroke(); ctx.fillStyle='#fcc419'; circ(ctx,31,66,4); ctx.fill(); }
-      if(A.has('shield2')) drawShapes(ctx,SHAPES.shield2(31,66));
+      for(const k of SHIELD_ACC) if(A.has(k)) drawShapes(ctx,SHAPES[k](31,66));
     });
-    // cung luôn dựng đứng trong tay sau
-    inHand(J.lh,-45,-45,31,66,()=>{
-      if(A.has('bow')){ stroke(ctx,'M33 48 Q15 66 33 84','#8d6e63',3.5); stroke(ctx,'M33 48 L33 84','#adb5bd',1); }
+    // cung cầm ở tay trước (cùng tay với vũ khí), khiên ở tay sau
+    inHand(J.rh,J.rfa,45,69,66,()=>{
+      if(A.has('bow')){ stroke(ctx,'M67 48 Q85 66 67 84','#8d6e63',3.5); stroke(ctx,'M67 48 L67 84','#adb5bd',1); }
     });
     inTorso(()=>{
       if(A.has('bolt')){ ctx.save(); ctx.globalAlpha*=.75+Math.sin(t*12)*.25; fill(ctx,'M80 30 L72 48 L79 48 L73 64 L88 42 L81 42 L86 30Z','#ffd43b'); stroke(ctx,'M80 30 L72 48 L79 48 L73 64 L88 42 L81 42 L86 30Z','#f08c00',1); ctx.restore(); }
@@ -217,7 +308,7 @@ const RIG = (()=>{
   // ---------- Nhân vật ----------
   function makeActor(look,facing,big){
     return {look,facing,big,state:'idle',once:null,t:Math.random()*5,pose:Object.assign({},IDLE),alpha:1,flash:0,power:false,
-      blinkAt:1+Math.random()*3,walk:null,x:0,home:0,s:1,petJump:0};
+      blinkAt:1+Math.random()*3,walk:null,x:0,home:0,s:1,petJump:0,nudge:0,glow:0};
   }
   function play(ac,name){ ac.once={name,t:0}; }
   function targetPose(ac){
@@ -232,7 +323,7 @@ const RIG = (()=>{
     for(const key of KEYS) ac.pose[key]+= (tp[key]-ac.pose[key])*k;
     if(ac.once && ac.once.name==='dead') ac.alpha=Math.max(0,1-Math.max(0,ac.once.t-.7)/.6);
   }
-  function actorX(ac){ return ac.walk ? lerp(ac.walk.from,ac.home,ease(clamp01(ac.walk.t/ac.walk.dur))) : ac.home; }
+  function actorX(ac){ return (ac.walk ? lerp(ac.walk.from,ac.home,ease(clamp01(ac.walk.t/ac.walk.dur))) : ac.home) + (ac.nudge||0); }
   // Điểm ngực của nhân vật trên canvas (dùng để bắn chưởng, hiện sát thương)
   function chest(ac,ground){ return [actorX(ac)+ac.facing*ac.s*ac.pose.dx, ground+ac.s*(ac.pose.dy-56)]; }
   function hand(ac,ground){ const J=joints(ac.pose), c=chest(ac,ground); return [c[0]+ac.facing*ac.s*(J.rh[0]-50), ground+ac.s*(ac.pose.dy+J.rh[1]-106)]; }
@@ -249,7 +340,7 @@ const RIG = (()=>{
     ctx.rotate(ac.facing*p.rot*D2R); ctx.scale(ac.facing*s,s); ctx.translate(-50,-106);
     const blink=((ac.t+ac.blinkAt)%3.4)<.12;
     const on=ac.once&&ac.once.name;
-    drawFigure(ctx,ac.look,p,J,{t:ac.t,flash:ac.flash>0&&((ac.flash*30|0)%2===0),blink,power:ac.power,hurt:on==='hurt'||on==='dead',swing:on==='attack'&&ac.once.t>.1&&ac.once.t<.3,wind:ac.walk?6:0});
+    drawFigure(ctx,ac.look,p,J,{t:ac.t,flash:ac.flash>0&&((ac.flash*30|0)%2===0),blink,power:ac.power,hurt:on==='hurt'||on==='dead',    swing:(on==='attack'&&ac.once.t>.1&&ac.once.t<.3)||(on==='slash'&&ac.once.t>.15&&ac.once.t<.5),wind:ac.walk?6:0});
     ctx.restore();
     if(ac.look.pet){
       const hop=Math.abs(Math.sin(ac.t*4))*4*s+Math.sin(Math.min(1,ac.petJump/.6)*Math.PI)*28*s, sz=Math.round(26*s);
@@ -262,10 +353,11 @@ const RIG = (()=>{
   function arena(canvas,opt){
     const ctx=canvas.getContext && canvas.getContext('2d');
     const noop=()=>{};
-    if(!ctx) return {heroAttack:(p,l,f)=>f&&f(),enemyAttack:(f)=>f&&f(),petCheer:noop,setPower:noop,heroWin:noop,stop:noop};
+    if(!ctx) return {heroAttack:(o,f)=>f&&f(),enemyAttack:(f)=>f&&f(),petCheer:noop,setPower:noop,heroWin:noop,stop:noop};
     const hero=makeActor(opt.hero,1,false), enemy=makeActor(opt.enemy,-1,!!opt.boss);
-    const parts=[], projs=[], texts=[], rings=[], bolts=[], timers=[];
-    let W=0,H=0,dpr=1,ground=0,running=true,last=0,shake=0,hitStop=0,first=true;
+    const parts=[], projs=[], texts=[], rings=[], bolts=[], slashes=[], timers=[], clones=[], tornados=[], charges=[], pillars=[];
+    let W=0,H=0,dpr=1,ground=0,running=true,last=0,shake=0,hitStop=0,slowT=0,first=true,flashA=0,flashCol='#fff';
+    const flashAt=(col,a)=>{ flashCol=col; flashA=a; };
     function layout(){
       const w=canvas.clientWidth, h=canvas.clientHeight; if(!w||!h) return false;
       if(w!==W||h!==H){
@@ -290,7 +382,15 @@ const RIG = (()=>{
       const [x0,y0]=hand(from,ground), [x1,y1]=chest(to,ground);
       projs.push({x0,y0,x1,y1,t:0,dur,kind,trail:[],onArrive});
     }
-    const COL={blue:['#ffffff','#74c0fc','#1c7ed6'],gold:['#ffffff','#ffd43b','#f08c00'],dark:['#f3d9fa','#9c36b5','#5f3dc4']};
+    const COL={blue:['#ffffff','#74c0fc','#1c7ed6'],gold:['#ffffff','#ffd43b','#f08c00'],dark:['#f3d9fa','#9c36b5','#5f3dc4'],fire:['#fff3bf','#ff922b','#e03131'],arrow:['#ffffff','#ced4da','#868e96'],meteor:['#ffe8cc','#ff922b','#495057'],dragon:['#fff3bf','#ff922b','#e03131']};
+    // Đẩy lùi đối thủ ra xa người đánh (nudge tự trả về dần trong update)
+    function knock(t,big){ if(!RM) t.nudge=(t.nudge||0)-t.facing*t.s*(big?34:18); }
+    // Sét đánh xuống người đối thủ
+    function strike(){
+      const [x,y]=chest(enemy,ground), pts=[[x+(Math.random()-.5)*40,-10]];
+      for(let k=1;k<=6;k++) pts.push([x+(Math.random()-.5)*36,lerp(-10,y,k/6)]);
+      bolts.push({pts,life:.3});
+    }
     function impact(target,kind,big,label){
       const [x,y]=chest(target,ground), C=COL[kind];
       burst(x,y,big?30:16,[C[0],C[1],C[2],'#fff'],big?260:170);
@@ -301,30 +401,74 @@ const RIG = (()=>{
     function update(dt){
       for(let i=timers.length-1;i>=0;i--){ timers[i].t-=dt; if(timers[i].t<=0){ const f=timers[i].fn; timers.splice(i,1); f(); } }
       stepActor(hero,dt); stepActor(enemy,dt);
+      hero.nudge*=Math.exp(-dt*9); enemy.nudge*=Math.exp(-dt*9); hero.glow=Math.max(0,hero.glow-dt); flashA=Math.max(0,flashA-dt*2.5);
+      for(let i=slashes.length-1;i>=0;i--){ slashes[i].life-=dt; if(slashes[i].life<=0) slashes.splice(i,1); }
+      for(let i=clones.length-1;i>=0;i--){ const c=clones[i]; c.life-=dt; stepActor(c.ac,dt); c.ac.alpha=Math.max(0,Math.min(.5,c.life*.8,(1.6-c.life)*4)); if(c.life<=0) clones.splice(i,1); }
+      for(let i=tornados.length-1;i>=0;i--){ const t=tornados[i]; t.life-=dt; t.spin+=dt*14; if(t.life<=0) tornados.splice(i,1); }
       for(let i=projs.length-1;i>=0;i--){ const p=projs[i]; p.t+=dt;
         const u=Math.min(1,p.t/p.dur), e=u*u;
         p.x=lerp(p.x0,p.x1,e); p.y=lerp(p.y0,p.y1,e)-Math.sin(u*Math.PI)*12;
         p.trail.unshift([p.x,p.y]); if(p.trail.length>9) p.trail.pop();
+        if(p.kind==='dragon') burst(p.x,p.y,2,COL.fire,90);
         if(u>=1){ projs.splice(i,1); p.onArrive&&p.onArrive(); } }
       for(let i=parts.length-1;i>=0;i--){ const q=parts[i]; q.life-=dt; q.vy+=520*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; if(q.life<=0) parts.splice(i,1); }
       for(let i=rings.length-1;i>=0;i--){ const r=rings[i]; r.life-=dt; r.r=lerp(r.max,6,r.life/.35); if(r.life<=0) rings.splice(i,1); }
       for(let i=texts.length-1;i>=0;i--){ const x=texts[i]; x.life-=dt; x.y-=60*dt; if(x.life<=0) texts.splice(i,1); }
       for(let i=bolts.length-1;i>=0;i--){ bolts[i].life-=dt; if(bolts[i].life<=0) bolts.splice(i,1); }
+      for(let i=charges.length-1;i>=0;i--){ charges[i].life-=dt; if(charges[i].life<=0) charges.splice(i,1); }
+      for(let i=pillars.length-1;i>=0;i--){ pillars[i].life-=dt; if(pillars[i].life<=0) pillars.splice(i,1); }
     }
     function draw(){
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
       if(shake>.2) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
       ctx.fillStyle='rgba(0,0,0,.05)'; ctx.fillRect(-20,ground,W+40,H-ground+20);
-      drawActor(ctx,enemy,ground); drawActor(ctx,hero,ground);
+      drawActor(ctx,enemy,ground); for(const c of clones) drawActor(ctx,c.ac,ground); drawActor(ctx,hero,ground);
+      // Lốc xoáy: các vòng cung xoay quanh đối thủ, rộng ở đỉnh và đáy, hẹp ở giữa
+      for(const t of tornados){ const [x,y]=chest(enemy,ground), R=enemy.s*60;
+        ctx.save(); ctx.globalAlpha=Math.min(1,t.life/.3); ctx.strokeStyle='#e6fcf5'; ctx.lineCap='round'; ctx.lineWidth=6; ctx.shadowColor='#0c8599'; ctx.shadowBlur=14;
+        for(let k=0;k<5;k++){ const yy=y+(k-2)*enemy.s*22, rw=R*(.45+.5*Math.abs(k-2)/2), a=t.spin+k*1.3;
+          ctx.beginPath(); ctx.ellipse(x,yy,rw,enemy.s*9,0,a,a+Math.PI*1.2); ctx.stroke(); }
+        ctx.restore(); }
       for(const b of bolts){ ctx.save(); ctx.globalAlpha=Math.min(1,b.life/.15); ctx.strokeStyle='#fff9db'; ctx.shadowColor='#fcc419'; ctx.shadowBlur=18; ctx.lineWidth=5; ctx.lineJoin='round';
         ctx.beginPath(); b.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke(); ctx.restore(); }
       for(const p of projs){
-        const C=COL[p.kind], r=p.kind==='gold'?16:11;
+        const C=COL[p.kind], r={gold:16,fire:15,meteor:18,dragon:16}[p.kind]||11;
         p.trail.forEach(([x,y],i)=>{ ctx.globalAlpha=(1-i/p.trail.length)*.35; ctx.fillStyle=C[1]; circ(ctx,x,y,r*(1-i/p.trail.length*.6)); ctx.fill(); });
         ctx.globalAlpha=1;
+        if(p.kind==='arrow'){
+          // Mũi tên xoay theo hướng bay (từ vị trí đầu đến vị trí sau)
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(p.y1-p.y0,p.x1-p.x0));
+          ctx.lineCap='round'; ctx.strokeStyle='#495057'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(6,0); ctx.stroke();
+          ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(-34,-6); ctx.moveTo(-26,0); ctx.lineTo(-34,6); ctx.stroke();
+          ctx.fillStyle='#868e96'; ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(4,-5); ctx.lineTo(4,5); ctx.closePath(); ctx.fill(); ctx.restore();
+          continue;
+        }
         const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.2); g.addColorStop(0,C[0]); g.addColorStop(.35,C[1]); g.addColorStop(1,rgba(C[2],0));
         ctx.fillStyle=g; circ(ctx,p.x,p.y,r*2.2); ctx.fill();
+        // Thiên thạch có lõi đen tối bên trong quầng lửa
+        if(p.kind==='meteor'){ ctx.fillStyle='#343a40'; circ(ctx,p.x,p.y,r*.8); ctx.fill(); }
+        if(p.kind==='dragon'){ ctx.save(); ctx.translate(p.x,p.y); ctx.scale(p.x1>=p.x0?-1:1,1); ctx.font=`${Math.round(H*.16)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🐉',0,0); ctx.restore(); }
       }
+      // Vòng sáng xanh bao quanh nhân vật khi khiên đỡ đòn
+      if(hero.glow>0){ const [x,y]=chest(hero,ground), R=hero.s*90, g=ctx.createRadialGradient(x,y,R*.25,x,y,R);
+        g.addColorStop(0,'rgba(116,192,252,0)'); g.addColorStop(.7,'rgba(116,192,252,.5)'); g.addColorStop(1,'rgba(116,192,252,0)');
+        ctx.globalAlpha=Math.min(1,hero.glow/.5); ctx.fillStyle=g; circ(ctx,x,y,R); ctx.fill(); ctx.globalAlpha=1; }
+      // Tuyệt chiêu tụ lực: quầng vàng-trắng lan dần quanh nhân vật
+      for(const c of charges){ const [x,y]=chest(hero,ground), k=1-c.life/c.max, R=hero.s*(30+80*k);
+        const g=ctx.createRadialGradient(x,y,0,x,y,R);
+        g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(.35,'rgba(255,212,59,.75)'); g.addColorStop(1,'rgba(255,146,43,0)');
+        ctx.globalAlpha=Math.min(1,k*2.5); ctx.fillStyle=g; circ(ctx,x,y,R); ctx.fill(); ctx.globalAlpha=1; }
+      // Cột ánh sáng đáp xuống đối thủ: thu hẹp dần khi tan
+      for(const p of pillars){ const k=p.life/p.max, w=enemy.s*(34+26*k), [x]=chest(enemy,ground);
+        const g=ctx.createLinearGradient(x-w,0,x+w,0);
+        g.addColorStop(0,'rgba(255,212,59,0)'); g.addColorStop(.5,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,212,59,0)');
+        ctx.globalAlpha=Math.min(1,k*2); ctx.fillStyle=g; ctx.fillRect(x-w,-20,2*w,ground+20); ctx.globalAlpha=1; }
+      // Vệt chém của kiếm: cung trắng sáng dày, kèm nền xanh
+      for(const s of slashes){ ctx.save(); ctx.globalAlpha=Math.max(0,s.life/.3); ctx.strokeStyle='#fff'; ctx.lineCap='round'; ctx.lineWidth=10;
+        ctx.shadowColor='#74c0fc'; ctx.shadowBlur=22; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,s.c-1.1,s.c+1.1); ctx.stroke();
+        ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*.82,s.c-.9,s.c+.9); ctx.stroke(); ctx.restore(); }
+      // Nháy màn hình khi dùng kỹ năng mạnh
+      if(flashA>0){ ctx.globalAlpha=flashA*.45; ctx.fillStyle=flashCol; ctx.fillRect(-20,-20,W+40,H+40); ctx.globalAlpha=1; }
       for(const r of rings){ ctx.globalAlpha=Math.max(0,r.life/.35); ctx.strokeStyle=r.col; ctx.lineWidth=5; circ(ctx,r.x,r.y,r.r); ctx.stroke(); }
       for(const q of parts){ ctx.globalAlpha=Math.max(0,q.life/q.max); ctx.fillStyle=q.col; circ(ctx,q.x,q.y,q.size); ctx.fill(); }
       ctx.globalAlpha=1;
@@ -338,31 +482,66 @@ const RIG = (()=>{
       if(canvas.offsetParent!==null && layout()){
         shake*=Math.pow(.002,dt);
         if(hitStop>0){ hitStop-=dt; dt*=.08; }
+        if(slowT>0){ slowT-=dt; dt*=.35; }
         update(dt); draw();
       }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
     return {
-      // Bé trả lời đúng: đánh thường hoặc tung tuyệt chiêu (combo), lethal = đòn kết liễu
-      heroAttack(power,lethal,onHit){
-        play(hero,power?'skill':'attack');
-        const hit=()=>{ onHit&&onHit(); impact(enemy,power?'gold':'blue',power||lethal,power?'-1 💥':'-1');
+      // Bé trả lời đúng. o = {tier 0–9, dmg, lethal, weapon 'bow'|'melee'}. Mỗi kỹ năng một dáng, hiệu ứng và chữ hiện riêng.
+      heroAttack(o,onHit){
+        const tier=o.tier, lethal=o.lethal, big=tier>=3||lethal, shot=tier===1&&o.weapon==='bow';
+        const names=['👊 ĐẤM LIÊN HOÀN!','🦶 ĐÁ XOÁY!','⚔️ KIẾM ÁNH SÁNG!','🔥 CẦU LỬA!','⚡ TIA SÉT!','🌪️ LỐC XOÁY!','👥 PHÂN THÂN!','☄️ THIÊN THẠCH!','🐉 RỒNG LỬA!','💥 TUYỆT CHIÊU!'];
+        const cols=['#2b8a3e','#1971c2','#1c7ed6','#e8590c','#f08c00','#0c8599','#7048e8','#495057','#e03131','#d6336c'];
+        const flashCols=['','','#a5d8ff','#ff922b','#ffd43b','#63e6be','#b197fc','#ff922b','#e03131',''];
+        const poses=['attack','kick','slash','skill','zap','kick','attack','skill','zap','skill'];
+        const hitKind=['blue','blue','blue','fire','gold','blue','blue','fire','fire','gold'][tier];
+        const hit=()=>{ onHit&&onHit();
+          impact(enemy,shot?'arrow':hitKind,big,(tier>=3?'💥 ':'')+'-'+o.dmg);
+          knock(enemy,tier>=2||lethal);
           if(lethal){ play(enemy,'dead'); after(.5,()=>{ const [x,y]=chest(enemy,ground); burst(x,y,40,['#ffd43b','#fff','#ff922b','#e03131'],300); }); after(.4,()=>{ hero.state='win'; }); }
           else play(enemy,'hurt'); };
-        if(power){
-          after(.55,()=>{ fire(hero,enemy,'gold',.28,hit);
-            const [x,y]=chest(enemy,ground), pts=[[x+(Math.random()-.5)*40,-10]];
-            for(let k=1;k<=6;k++) pts.push([x+(Math.random()-.5)*36,lerp(-10,y,k/6)]);
-            after(.26,()=>bolts.push({pts,life:.3})); });
-        } else after(.2,()=>fire(hero,enemy,'blue',.24,hit));
+        texts.push({x:W/2,y:H*.32,txt:names[tier],life:1.1,col:cols[tier],size:tier===9?50:tier>=7?34:tier>=3?30:tier>=2?26:22});
+        if(tier===9) flashAt('#ffd43b',.7); else if(tier>=2) flashAt(flashCols[tier],tier>=3?.45:.3);
+        play(hero,poses[tier]);
+        if(tier===0){ after(.16,()=>impact(enemy,'blue',false)); after(.28,()=>impact(enemy,'blue',false)); after(.42,hit); }
+        else if(tier===1){
+          if(shot) after(.2,()=>fire(hero,enemy,'arrow',.3,hit));
+          else after(.3,()=>{ const [x,y]=chest(enemy,ground); rings.push({x,y,r:10,max:enemy.s*90,life:.35,col:'#8ce99a'}); hit(); });
+        }
+        else if(tier===2) after(.22,()=>{ const [x,y]=chest(enemy,ground); slashes.push({x,y,r:enemy.s*90,c:hero.facing>0?Math.PI:0,life:.3}); burst(x,y,14,['#ffffff','#a5d8ff'],220); hit(); });
+        else if(tier===3) after(.2,()=>fire(hero,enemy,'fire',.3,hit));
+        else if(tier===4){ after(.2,strike); after(.3,hit); }
+        else if(tier===5){ after(.25,()=>tornados.push({life:.9,max:.9,spin:0})); after(.6,hit); }
+        else if(tier===6){
+          // Ba bản sao đứng trước nhân vật, lần lượt xông vào đánh
+          after(.2,()=>[-.05,.06,.14].forEach((dx,i)=>{
+            const ac=makeActor(opt.hero,1,false); ac.s=hero.s; ac.home=hero.home+dx*W; ac.pose=Object.assign({},hero.pose);
+            clones.push({ac,life:1.6});
+            after(.14*i,()=>{ play(ac,'attack'); after(.12,()=>impact(enemy,'blue',false)); });
+          }));
+          after(.7,hit);
+        }
+        else if(tier===7) after(.15,()=>{ const [x1,y1]=chest(enemy,ground); projs.push({x0:W*.85,y0:-40,x1,y1,t:0,dur:.55,kind:'meteor',trail:[],onArrive:hit}); });
+        else if(tier===8) after(.2,()=>fire(hero,enemy,'dragon',.9,hit));
+        else { slowT=.9; addShake(14); charges.push({life:.5,max:.5});
+          // Tụ lực: các đốm sáng bắn ra quanh nhân vật trước khi cột sáng đáp xuống
+          for(let k=0;k<4;k++) after(.08*k+.02,()=>{ const [x,y]=chest(hero,ground); burst(x,y,10,['#ffffff','#ffd43b','#ff922b'],150); });
+          after(.3,()=>pillars.push({life:.8,max:.8}));
+          after(.12,strike); after(.2,strike); after(.28,strike);
+          after(.4,()=>{ const [x,y]=chest(enemy,ground); rings.push({x,y,r:10,max:enemy.s*150,life:.35,col:'#ffd43b'}); });
+          after(.55,()=>{ hit(); addShake(18); const [x,y]=chest(enemy,ground);
+            rings.push({x,y,r:10,max:W*.6,life:.35,col:'#ffffff'}); rings.push({x,y,r:10,max:W*.9,life:.35,col:'#ff922b'});
+            burst(x,y,40,['#ffffff','#ffd43b','#ff922b','#e03131'],340); });
+          after(.7,()=>texts.push({x:W/2,y:H*.44,txt:'⚡ BÁ KHÍ ⚡',life:1.2,col:'#e03131',size:38})); }
       },
       // Bé trả lời sai hoặc hết giờ: quái phản đòn nhẹ, không phạt nặng. blocked: khiên đỡ đòn, không mất tim
       enemyAttack(onHit,blocked){
         play(enemy,'attack');
         after(.2,()=>fire(enemy,hero,'dark',.24,()=>{ onHit&&onHit();
-          if(blocked){ play(hero,'block'); impact(hero,'blue',false,'🛡️'); hero.flash=0; }
-          else { impact(hero,'dark',false,'💔'); play(hero,'hurt'); } }));
+          if(blocked){ play(hero,'block'); impact(hero,'blue',false,'🛡️'); hero.glow=.5; }
+          else { impact(hero,'dark',false,'💔'); knock(hero,false); play(hero,'hurt'); } }));
       },
       petCheer(){ hero.petJump=.6; const [x,y]=chest(hero,ground); texts.push({x:x-hero.s*44,y:y-hero.s*10,txt:'💡',life:.9,col:'#f08c00',size:30}); },
       setPower(on){ hero.power=!!on; },
@@ -370,5 +549,5 @@ const RIG = (()=>{
       stop(){ running=false; },
     };
   }
-  return {arena, joints, IDLE, SHAPES, COVER, shade, svgShapes};
+  return {arena, joints, IDLE, SHAPES, COVER, HEAD_ACC, BACK_ACC, WEAPON_ACC, SHIELD_ACC, STYLES, shade, svgShapes};
 })();
