@@ -516,9 +516,11 @@ function renderHome(){
   else { $('#rankNext').textContent=`👑 Đã đạt cấp cao nhất: ${R.n.toUpperCase()}!`; $('#rankBar').style.width='100%'; }
   const cc=curCol();
   if(cc<0){ $('#giftTxt').textContent='👑 Đã sưu tầm đủ tất cả các bộ thẻ chiến binh! Siêu quá!'; $('#giftBar').style.width='100%'; }
-  else { const n=earnedCount(), lo=starsForCards(n), hi=starsForCards(n+1);
-    $('#giftTxt').textContent=`🎁 Còn ${hi-S.stars} ⭐ để mở rương thẻ • Bộ ${COLS[cc].icon} ${COLS[cc].name}: ${ownedOf(cc).length}/${COLS[cc].cards.length}`;
-    $('#giftBar').style.width=Math.max(0,Math.min(100,(S.stars-lo)/(hi-lo)*100))+'%'; }
+  else { const n=earnedCount(), lo=starsForCards(n), hi=starsForCards(n+1), col=`Bộ ${COLS[cc].icon} ${COLS[cc].name}: ${ownedOf(cc).length}/${COLS[cc].cards.length}`;
+    // Sao có thể đã vượt mốc (ví dụ sau khi khôi phục): thẻ sẽ được cấp ở lần nhận ⭐ tiếp theo
+    if(S.stars>=hi){ $('#giftTxt').textContent=`🎁 Đã đủ sao cho rương thẻ mới, sẽ mở ở lần nhận ⭐ tiếp theo • ${col}`; $('#giftBar').style.width='100%'; }
+    else { $('#giftTxt').textContent=`🎁 Còn ${hi-S.stars} ⭐ để mở rương thẻ • ${col}`;
+      $('#giftBar').style.width=Math.max(0,Math.min(100,(S.stars-lo)/(hi-lo)*100))+'%'; } }
 }
 
 // ================== CHỌN BẢNG ==================

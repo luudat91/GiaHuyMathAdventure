@@ -3,7 +3,7 @@
 // Món chưa chọn ở một ô (slot) thì nhân vật dùng đồ theo cấp bậc.
 const SLOT_OF={band:'head',helmet:'head',hat:'head',crown:'head',pirate:'head',spacehelm:'head',halo:'head',cap:'head',ears:'head',
   santa:'head',bunny:'head',beanie:'head',flowers:'head',chef:'head',viking:'head',tophat:'head',propeller:'head',antenna:'head',bowhead:'head',
-  spiky:'hair',flame:'hair',cape:'back',wings:'back',scarf:'back',
+  horns:'head',spiky:'hair',flame:'hair',cape:'back',wings:'back',scarf:'back',tail:'back',
   tattered:'back',fur:'back',batwings:'back',jetpack:'back',streamer:'back',kingmantle:'back',butterfly:'back',backpack:'back',shell:'back',leafcape:'back',
   sword:'weapon',staff:'weapon',bow:'weapon',hammer:'weapon',spear:'weapon',lsword:'weapon',
   axe:'weapon',mace:'weapon',dagger:'weapon',katana:'weapon',scythe:'weapon',wand:'weapon',lollipop:'weapon',trident:'weapon',firesword:'weapon',icesword:'weapon',
