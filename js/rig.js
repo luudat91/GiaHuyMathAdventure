@@ -141,6 +141,45 @@ const RIG = (()=>{
   const HEAD_ACC   = ['santa','bunny','beanie','flowers','chef','viking','tophat','propeller','antenna','bowhead'];
   const BACK_ACC   = ['tattered','fur','batwings','jetpack','streamer','kingmantle','butterfly','backpack','shell','leafcape'];
   const WEAPON_ACC = ['hammer','spear','lsword','axe','mace','dagger','katana','scythe','wand','lollipop','trident','firesword','icesword'];
+  // Hiệu ứng trận của từng vũ khí: slash = kiểu vệt chém, shot = đạn ném xa khi đánh kỹ năng 2, proj = đạn phép khi tung cầu/quả cầu,
+  // hit = màu va chạm, heavy = đòn nặng (rung và đẩy lùi mạnh hơn), w = độ dày vệt chém.
+  const WFX = {
+    melee:    {slash:'arc',  col:'#ffffff', glow:'#74c0fc', hit:'blue',  proj:'fire'},
+    sword:    {slash:'arc',  col:'#ffffff', glow:'#74c0fc', hit:'blue',  proj:'fire'},
+    bow:      {slash:'arc',  col:'#ffffff', glow:'#8d6e63', hit:'arrow', shot:'arrow', proj:'fire', ranged:1},
+    staff:    {slash:'arc',  col:'#e5dbff', glow:'#9775fa', hit:'dark',  shot:'dark', proj:'dark', ranged:1},
+    wand:     {slash:'arc',  col:'#fff9db', glow:'#ffd43b', hit:'gold',  shot:'gold', proj:'gold', ranged:1},
+    lsword:   {slash:'arc',  col:'#e3fafc', glow:'#22d3ee', hit:'gold',  proj:'gold', w:14},
+    firesword:{slash:'arc',  col:'#fff3bf', glow:'#ff6b35', hit:'fire',  proj:'fire'},
+    icesword: {slash:'arc',  col:'#e7f5ff', glow:'#74c0fc', hit:'blue',  proj:'ice'},
+    katana:   {slash:'thin', col:'#ffffff', glow:'#ff6b6b', hit:'fire',  proj:'fire'},
+    dagger:   {slash:'thrust',col:'#ffffff',glow:'#adb5bd', hit:'blue',  proj:'fire'},
+    spear:    {slash:'thrust',col:'#c3fae8',glow:'#0c8599', hit:'blue',  proj:'spear'},
+    trident:  {slash:'thrust',col:'#a5d8ff',glow:'#1c7ed6', hit:'blue',  shot:'spear', proj:'spear', ranged:1},
+    axe:      {slash:'heavy',col:'#dee2e6', glow:'#868e96', hit:'arrow', heavy:1, proj:'fire'},
+    mace:     {slash:'heavy',col:'#ffd8a8', glow:'#e8590c', hit:'meteor',heavy:1, proj:'fire'},
+    hammer:   {slash:'heavy',col:'#fff9db', glow:'#fcc419', hit:'gold',  heavy:1, proj:'gold'},
+    scythe:   {slash:'wide', col:'#d0bfff', glow:'#7048e8', hit:'dark',  proj:'dark'},
+    lollipop: {slash:'arc',  col:'#ffc9e5', glow:'#f783ac', hit:'pink',  proj:'pink'},
+  };
+  // span = nửa góc quét, rf = hệ số bán kính, w = độ dày, line = vệt thẳng (đâm)
+  const SLASH = {arc:{span:1.1,rf:1}, thin:{span:.8,rf:1.05,w:4}, wide:{span:2.3,rf:1.2,w:9}, heavy:{span:.7,rf:1.3,w:18}, thrust:{span:0,rf:1,w:12,line:true}};
+  // Chiêu 0–3 theo nhóm vũ khí: [tên, dáng, hiệu ứng]. Hiệu ứng: punch3 (đấm 3 cú), slash3 (3 nhát chém),
+  // volley3 (3 phát đạn), thrust3 (3 nhát đâm vạch thẳng), kick (xoay/quét, hoặc bắn nếu có đạn), slash (lao chém, hoặc bắn nếu tầm xa), proj (phóng đạn phép).
+  // Chiêu 4–9 dùng chung theo NAMES.
+  const NAMES = ['👊 ĐẤM LIÊN HOÀN!','🦶 ĐÁ XOÁY!','⚔️ KIẾM ÁNH SÁNG!','🔥 CẦU LỬA!','⚡ TIA SÉT!','🌪️ LỐC XOÁY!','👥 PHÂN THÂN!','☄️ THIÊN THẠCH!','🐉 RỒNG LỬA!','💥 TUYỆT CHIÊU!'];
+  const FAM = {
+    fist:  [['👊 ĐẤM LIÊN HOÀN!','attack','punch3'],['🦶 ĐÁ XOÁY!','kick','kick'],['⚔️ KIẾM ÁNH SÁNG!','slash','slash'],['🔥 CẦU LỬA!','skill','proj']],
+    blade: [['⚔️ CHÉM LIÊN HOÀN!','attack','slash3'],['🌀 XOAY KIẾM!','kick','kick'],['⚔️ CHÉM ÁNH SÁNG!','slash','slash'],['🌟 LƯỠI SÁNG PHÓNG!','skill','proj']],
+    heavy: [['🪓 BỔ LIÊN HOÀN!','attack','slash3'],['💢 ĐẬP ĐẤT!','kick','kick'],['🔨 CÚ NỆN!','slash','slash'],['💥 SÓNG ĐẬP!','skill','proj']],
+    pole:  [['🔱 ĐÂM LIÊN HOÀN!','attack','thrust3'],['🦶 QUÉT CHÂN!','kick','kick'],['🔱 ĐÂM XUYÊN!','slash','slash'],['🌟 PHÓNG MŨI THƯƠNG!','skill','proj']],
+    bow:   [['🏹 BẮN LIÊN HOÀN!','attack','volley3'],['🏹 TÊN XOÁY!','kick','kick'],['🎯 TÊN XUYÊN!','slash','slash'],['🌟 TÊN LỬA!','skill','proj']],
+    magic: [['✨ PHÉP LIÊN HOÀN!','attack','volley3'],['🔮 PHÉP XOÁY!','kick','kick'],['🪄 PHÉP BẮN!','slash','slash'],['🌟 CẦU PHÉP!','skill','proj']],
+    trident: [['🔱 PHÓNG LIÊN HOÀN!','attack','volley3'],['🌊 XOÁY NƯỚC!','kick','kick'],['🔱 PHÓNG XUYÊN!','slash','slash'],['🌟 CỘT NƯỚC!','skill','proj']],
+  };
+  const FAM_OF = {blade:['sword','lsword','firesword','icesword','katana','dagger','scythe'], heavy:['axe','mace','hammer','lollipop'], pole:['spear'], bow:['bow'], magic:['staff','wand'], trident:['trident']};
+  Object.keys(FAM_OF).forEach(f=>FAM_OF[f].forEach(w=>{ WFX[w].fam=f; }));
+  const skillName=(weapon,tier)=> tier<4 ? FAM[(WFX[weapon]||WFX.melee).fam||'fist'][tier][0] : NAMES[tier];
   const SHIELD_ACC = ['shield2','kite','heart','starshield','wood','bubble','leaf','gear','crystal','rune','fireshield'];
   // Kiểu thân (look.st): hoạ tiết trên thân trang phục, vẽ sau dây lưng. a = màu phụ, c = màu thân, dk = màu tối
   const STYLES = {
@@ -177,12 +216,34 @@ const RIG = (()=>{
   function circ(ctx,x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); }
   function ell(ctx,x,y,rx,ry){ ctx.beginPath(); ctx.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,Math.PI*2); }
   function txt(ctx,s,x,y,size,col){ ctx.font=`${size}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillStyle=col; ctx.fillText(s,x,y); }
-  function auraBlob(ctx,kind,t,cx,cy,rx,ry){
+  // Hình hào quang theo bậc cấp: 0 oval mờ, 1 oval to hơn, 2 tia sao 10 cánh, 3 tia sao 16 cánh + sao nhỏ
+  const auraTier = i => i>=15?3:i>=10?2:i>=5?1:0;
+  const burstD = (cx,cy,rx,ry,n,out,inn) => { let d=''; for(let i=0;i<n*2;i++){ const t=-Math.PI/2+i*Math.PI/n, k=i%2?inn:out; d+=(i?'L':'M')+(cx+Math.cos(t)*rx*k).toFixed(1)+' '+(cy+Math.sin(t)*ry*k).toFixed(1); } return d+'Z'; };
+  const SPARKS=[[-42,-38],[42,-38],[-40,38],[40,38]];
+  // Bản SVG (khung 100x130, tâm 50,58). fill: url gradient của hào quang, kind: tên màu
+  const auraSVG = (tier,kind,fill) => {
+    const col=(AURA[kind]||AURA.gold)[1];
+    if(!tier) return `<ellipse class="aura" cx="50" cy="58" rx="44" ry="62" fill="${fill}"/>`;
+    if(tier===1) return `<ellipse class="aura" cx="50" cy="58" rx="50" ry="68" fill="${fill}"/>`;
+    const n=tier===2?10:16;
+    let s=`<path class="aura" d="${burstD(50,58,44,62,n,1.12,.8)}" fill="${fill}"/>`;
+    if(tier===3) s+=SPARKS.map(([x,y])=>`<path d="${starD(50+x,58+y,4.5,1.8)}" fill="${col}"/>`).join('');
+    return s;
+  };
+  function auraBlob(ctx,kind,t,cx,cy,rx,ry,tier=0){
     const C=AURA[kind]||AURA.gold, k=1+Math.sin(t*9)*.05;
-    ctx.save(); ctx.translate(cx,cy); ctx.scale(rx/ry*k,k);
-    const g=ctx.createRadialGradient(0,0,0,0,0,ry);
+    ctx.save(); ctx.translate(cx,cy);
+    if(!tier) ctx.scale(rx/ry*k,k); else ctx.scale(k,k);
+    const g=ctx.createRadialGradient(0,0,0,0,0,tier?ry*1.12:ry);
     g.addColorStop(0,rgba(C[0],.9)); g.addColorStop(.55,rgba(C[1],.55)); g.addColorStop(1,rgba(C[2],0));
-    ctx.fillStyle=g; circ(ctx,0,0,ry); ctx.fill(); ctx.restore();
+    ctx.fillStyle=g; ctx.strokeStyle=C[1]; ctx.lineWidth=2;
+    if(!tier){ circ(ctx,0,0,ry); ctx.fill(); }
+    else if(tier===1){ ell(ctx,0,0,rx+6,ry+6); ctx.fill(); }
+    else {
+      ctx.fill(path(burstD(0,0,rx,ry,tier===2?10:16,1.12,.8)));
+      if(tier===3){ ctx.fillStyle=C[1]; for(const [x,y] of SPARKS){ ctx.fill(path(starD(x,y,4.5,1.8))); } }
+    }
+    ctx.restore();
   }
   const dir = a => [Math.sin(a*D2R), Math.cos(a*D2R)];
 
@@ -207,7 +268,7 @@ const RIG = (()=>{
 
     if(st.power) auraBlob(ctx,'gold',t,50,58,48,66);
     inTorso(()=>{
-      if(A.has('aura')) auraBlob(ctx,look.aura||'gold',t,50,58,44,62);
+      if(A.has('aura')) auraBlob(ctx,look.aura||'gold',t,50,58,44,62,look.auraT||0);
       if(A.has('wings')){
         const f=1+Math.sin(t*8)*.1;
         ctx.save(); ctx.translate(50,48); ctx.scale(1,f); ctx.translate(-50,-48);
@@ -323,7 +384,7 @@ const RIG = (()=>{
     for(const key of KEYS) ac.pose[key]+= (tp[key]-ac.pose[key])*k;
     if(ac.once && ac.once.name==='dead') ac.alpha=Math.max(0,1-Math.max(0,ac.once.t-.7)/.6);
   }
-  function actorX(ac){ return (ac.walk ? lerp(ac.walk.from,ac.home,ease(clamp01(ac.walk.t/ac.walk.dur))) : ac.home) + (ac.nudge||0); }
+  function actorX(ac){ return (ac.walk ? lerp(ac.walk.from,ac.home,ease(clamp01(ac.walk.t/ac.walk.dur))) : ac.home) + (ac.nudge||0) + (ac.lx||0); }
   // Điểm ngực của nhân vật trên canvas (dùng để bắn chưởng, hiện sát thương)
   function chest(ac,ground){ return [actorX(ac)+ac.facing*ac.s*ac.pose.dx, ground+ac.s*(ac.pose.dy-56)]; }
   function hand(ac,ground){ const J=joints(ac.pose), c=chest(ac,ground); return [c[0]+ac.facing*ac.s*(J.rh[0]-50), ground+ac.s*(ac.pose.dy+J.rh[1]-106)]; }
@@ -355,7 +416,7 @@ const RIG = (()=>{
     const noop=()=>{};
     if(!ctx) return {heroAttack:(o,f)=>f&&f(),enemyAttack:(f)=>f&&f(),petCheer:noop,setPower:noop,heroWin:noop,stop:noop};
     const hero=makeActor(opt.hero,1,false), enemy=makeActor(opt.enemy,-1,!!opt.boss);
-    const parts=[], projs=[], texts=[], rings=[], bolts=[], slashes=[], timers=[], clones=[], tornados=[], charges=[], pillars=[];
+    const parts=[], projs=[], texts=[], rings=[], bolts=[], slashes=[], timers=[], clones=[], tornados=[], charges=[], pillars=[], lunges=[];
     let W=0,H=0,dpr=1,ground=0,running=true,last=0,shake=0,hitStop=0,slowT=0,first=true,flashA=0,flashCol='#fff';
     const flashAt=(col,a)=>{ flashCol=col; flashA=a; };
     function layout(){
@@ -382,9 +443,17 @@ const RIG = (()=>{
       const [x0,y0]=hand(from,ground), [x1,y1]=chest(to,ground);
       projs.push({x0,y0,x1,y1,t:0,dur,kind,trail:[],onArrive});
     }
-    const COL={blue:['#ffffff','#74c0fc','#1c7ed6'],gold:['#ffffff','#ffd43b','#f08c00'],dark:['#f3d9fa','#9c36b5','#5f3dc4'],fire:['#fff3bf','#ff922b','#e03131'],arrow:['#ffffff','#ced4da','#868e96'],meteor:['#ffe8cc','#ff922b','#495057'],dragon:['#fff3bf','#ff922b','#e03131']};
+    const COL={blue:['#ffffff','#74c0fc','#1c7ed6'],gold:['#ffffff','#ffd43b','#f08c00'],dark:['#f3d9fa','#9c36b5','#5f3dc4'],fire:['#fff3bf','#ff922b','#e03131'],arrow:['#ffffff','#ced4da','#868e96'],meteor:['#ffe8cc','#ff922b','#495057'],dragon:['#fff3bf','#ff922b','#e03131'],ice:['#ffffff','#a5f3fc','#0c8599'],pink:['#ffffff','#faa2c1','#d6336c'],spear:['#ffffff','#66d9e8','#0c8599']};
     // Đẩy lùi đối thủ ra xa người đánh (nudge tự trả về dần trong update)
     function knock(t,big){ if(!RM) t.nudge=(t.nudge||0)-t.facing*t.s*(big?34:18); }
+    // Nhân vật lao về phía đối thủ rồi lùi lại (dùng cho vũ khí cận chiến)
+    // Vọt tới sát đối thủ (dừng trước tầm đánh), để lại bóng mờ và bụi, rồi lùi về
+    function lunge(dur){
+      if(RM) return;
+      const dist=(enemy.home-hero.home)-enemy.s*70;
+      burst(hero.home,ground-4,10,['#dee2e6','#adb5bd','#ffffff'],120);
+      lunges.push({t:0,dur,dist,last:-1});
+    }
     // Sét đánh xuống người đối thủ
     function strike(){
       const [x,y]=chest(enemy,ground), pts=[[x+(Math.random()-.5)*40,-10]];
@@ -402,6 +471,12 @@ const RIG = (()=>{
       for(let i=timers.length-1;i>=0;i--){ timers[i].t-=dt; if(timers[i].t<=0){ const f=timers[i].fn; timers.splice(i,1); f(); } }
       stepActor(hero,dt); stepActor(enemy,dt);
       hero.nudge*=Math.exp(-dt*9); enemy.nudge*=Math.exp(-dt*9); hero.glow=Math.max(0,hero.glow-dt); flashA=Math.max(0,flashA-dt*2.5);
+      for(let i=lunges.length-1;i>=0;i--){ const l=lunges[i]; l.t+=dt; const p=Math.min(1,l.t/l.dur);
+        // Vọt nhanh 35% đầu, giữ ở sát đối thủ, rồi lùi về
+        const f=p<.35?1-Math.pow(1-p/.35,3):p<.6?1:1-Math.pow((p-.6)/.4,2);
+        hero.lx=l.dist*f;
+        if(p<.6 && l.t-l.last>.07){ l.last=l.t; clones.push({ac:Object.assign({},hero,{home:actorX(hero),lx:0,nudge:0,walk:null,once:null,pose:Object.assign({},hero.pose)}),life:.3}); }
+        if(l.t>=l.dur){ lunges.splice(i,1); hero.lx=0; } }
       for(let i=slashes.length-1;i>=0;i--){ slashes[i].life-=dt; if(slashes[i].life<=0) slashes.splice(i,1); }
       for(let i=clones.length-1;i>=0;i--){ const c=clones[i]; c.life-=dt; stepActor(c.ac,dt); c.ac.alpha=Math.max(0,Math.min(.5,c.life*.8,(1.6-c.life)*4)); if(c.life<=0) clones.splice(i,1); }
       for(let i=tornados.length-1;i>=0;i--){ const t=tornados[i]; t.life-=dt; t.spin+=dt*14; if(t.life<=0) tornados.splice(i,1); }
@@ -435,12 +510,13 @@ const RIG = (()=>{
         const C=COL[p.kind], r={gold:16,fire:15,meteor:18,dragon:16}[p.kind]||11;
         p.trail.forEach(([x,y],i)=>{ ctx.globalAlpha=(1-i/p.trail.length)*.35; ctx.fillStyle=C[1]; circ(ctx,x,y,r*(1-i/p.trail.length*.6)); ctx.fill(); });
         ctx.globalAlpha=1;
-        if(p.kind==='arrow'){
-          // Mũi tên xoay theo hướng bay (từ vị trí đầu đến vị trí sau)
+        if(p.kind==='arrow'||p.kind==='spear'){
+          // Mũi tên (hoặc đinh ba) xoay theo hướng bay (từ vị trí đầu đến vị trí sau)
+          const sp=p.kind==='spear'?['#0c8599','#66d9e8']:['#495057','#868e96'];
           ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(p.y1-p.y0,p.x1-p.x0));
-          ctx.lineCap='round'; ctx.strokeStyle='#495057'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(6,0); ctx.stroke();
+          ctx.lineCap='round'; ctx.strokeStyle=sp[0]; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(6,0); ctx.stroke();
           ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(-34,-6); ctx.moveTo(-26,0); ctx.lineTo(-34,6); ctx.stroke();
-          ctx.fillStyle='#868e96'; ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(4,-5); ctx.lineTo(4,5); ctx.closePath(); ctx.fill(); ctx.restore();
+          ctx.fillStyle=sp[1]; ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(4,-5); ctx.lineTo(4,5); ctx.closePath(); ctx.fill(); ctx.restore();
           continue;
         }
         const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.2); g.addColorStop(0,C[0]); g.addColorStop(.35,C[1]); g.addColorStop(1,rgba(C[2],0));
@@ -464,9 +540,12 @@ const RIG = (()=>{
         g.addColorStop(0,'rgba(255,212,59,0)'); g.addColorStop(.5,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,212,59,0)');
         ctx.globalAlpha=Math.min(1,k*2); ctx.fillStyle=g; ctx.fillRect(x-w,-20,2*w,ground+20); ctx.globalAlpha=1; }
       // Vệt chém của kiếm: cung trắng sáng dày, kèm nền xanh
-      for(const s of slashes){ ctx.save(); ctx.globalAlpha=Math.max(0,s.life/.3); ctx.strokeStyle='#fff'; ctx.lineCap='round'; ctx.lineWidth=10;
-        ctx.shadowColor='#74c0fc'; ctx.shadowBlur=22; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,s.c-1.1,s.c+1.1); ctx.stroke();
-        ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*.82,s.c-.9,s.c+.9); ctx.stroke(); ctx.restore(); }
+      for(const s of slashes){ ctx.save(); ctx.globalAlpha=Math.max(0,s.life/.3); ctx.strokeStyle=s.col; ctx.lineCap='round'; ctx.lineWidth=s.w;
+        ctx.shadowColor=s.glow; ctx.shadowBlur=22;
+        if(s.line){ ctx.beginPath(); ctx.moveTo(s.x0,s.y0); ctx.lineTo(s.x1,s.y1); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.arc(s.x,s.y,s.r,s.c-s.span,s.c+s.span); ctx.stroke();
+          ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*.82,s.c-s.span*.82,s.c+s.span*.82); ctx.stroke(); }
+        ctx.restore(); }
       // Nháy màn hình khi dùng kỹ năng mạnh
       if(flashA>0){ ctx.globalAlpha=flashA*.45; ctx.fillStyle=flashCol; ctx.fillRect(-20,-20,W+40,H+40); ctx.globalAlpha=1; }
       for(const r of rings){ ctx.globalAlpha=Math.max(0,r.life/.35); ctx.strokeStyle=r.col; ctx.lineWidth=5; circ(ctx,r.x,r.y,r.r); ctx.stroke(); }
@@ -491,27 +570,44 @@ const RIG = (()=>{
     return {
       // Bé trả lời đúng. o = {tier 0–9, dmg, lethal, weapon 'bow'|'melee'}. Mỗi kỹ năng một dáng, hiệu ứng và chữ hiện riêng.
       heroAttack(o,onHit){
-        const tier=o.tier, lethal=o.lethal, big=tier>=3||lethal, shot=tier===1&&o.weapon==='bow';
-        const names=['👊 ĐẤM LIÊN HOÀN!','🦶 ĐÁ XOÁY!','⚔️ KIẾM ÁNH SÁNG!','🔥 CẦU LỬA!','⚡ TIA SÉT!','🌪️ LỐC XOÁY!','👥 PHÂN THÂN!','☄️ THIÊN THẠCH!','🐉 RỒNG LỬA!','💥 TUYỆT CHIÊU!'];
+        const F=WFX[o.weapon]||WFX.melee, tier=o.tier, lethal=o.lethal, big=tier>=3||lethal||!!F.heavy;
+        const T=FAM[F.fam||'fist'], names=NAMES;
+        const fx=tier<4?T[tier][2]:'';
         const cols=['#2b8a3e','#1971c2','#1c7ed6','#e8590c','#f08c00','#0c8599','#7048e8','#495057','#e03131','#d6336c'];
         const flashCols=['','','#a5d8ff','#ff922b','#ffd43b','#63e6be','#b197fc','#ff922b','#e03131',''];
         const poses=['attack','kick','slash','skill','zap','kick','attack','skill','zap','skill'];
-        const hitKind=['blue','blue','blue','fire','gold','blue','blue','fire','fire','gold'][tier];
+        // Đòn đấm, chém, ném và lốc xoáy dùng màu va chạm của vũ khí; các chiêu phép giữ màu riêng
+        const hitKind=tier<=2||tier===5||tier===6?F.hit:['blue','blue','blue','fire','gold','blue','blue','fire','fire','gold'][tier];
         const hit=()=>{ onHit&&onHit();
-          impact(enemy,shot?'arrow':hitKind,big,(tier>=3?'💥 ':'')+'-'+o.dmg);
+          impact(enemy,hitKind,big,(tier>=3?'💥 ':'')+'-'+o.dmg);
+          // Vũ khí nặng (rìu, búa, chùy) tạo sóng chấn động màu riêng khi trúng
+          if(F.heavy){ const [x,y]=chest(enemy,ground); rings.push({x,y,r:10,max:enemy.s*120,life:.35,col:F.glow}); }
           knock(enemy,tier>=2||lethal);
           if(lethal){ play(enemy,'dead'); after(.5,()=>{ const [x,y]=chest(enemy,ground); burst(x,y,40,['#ffd43b','#fff','#ff922b','#e03131'],300); }); after(.4,()=>{ hero.state='win'; }); }
           else play(enemy,'hurt'); };
-        texts.push({x:W/2,y:H*.32,txt:names[tier],life:1.1,col:cols[tier],size:tier===9?50:tier>=7?34:tier>=3?30:tier>=2?26:22});
+        // Bắn n phát đạn cách nhau gap giây; phát cuối gọi last để tính sát thương
+        const volley=(n,first,gap,last)=>{ for(let k=0;k<n;k++) after(first+gap*k,()=>fire(hero,enemy,F.shot,.3,k===n-1?last:()=>impact(enemy,hitKind,false))); };
+        texts.push({x:W/2,y:H*.32,txt:tier<4?T[tier][0]:names[tier],life:1.1,col:cols[tier],size:tier===9?50:tier>=7?34:tier>=3?30:tier>=2?26:22});
         if(tier===9) flashAt('#ffd43b',.7); else if(tier>=2) flashAt(flashCols[tier],tier>=3?.45:.3);
-        play(hero,poses[tier]);
-        if(tier===0){ after(.16,()=>impact(enemy,'blue',false)); after(.28,()=>impact(enemy,'blue',false)); after(.42,hit); }
-        else if(tier===1){
-          if(shot) after(.2,()=>fire(hero,enemy,'arrow',.3,hit));
-          else after(.3,()=>{ const [x,y]=chest(enemy,ground); rings.push({x,y,r:10,max:enemy.s*90,life:.35,col:'#8ce99a'}); hit(); });
+        play(hero,tier<4?T[tier][1]:poses[tier]);
+        // Chiêu 0–3 theo nhóm vũ khí (fx); chiêu 4–9 dùng chung
+        // Một nhát chém theo vệt của vũ khí; done được gọi sau nhát chém
+        const slashAt=done=>{ const [x,y]=chest(enemy,ground), [hx,hy]=hand(hero,ground), st=SLASH[F.slash];
+          slashes.push({x,y,r:enemy.s*90*st.rf,c:hero.facing>0?Math.PI:0,span:st.span,w:F.w||st.w||10,line:st.line,x0:hx,y0:hy,x1:x,y1:y,col:F.col,glow:F.glow,life:.3});
+          burst(x,y,14,[F.col,F.glow],220); done&&done(); };
+        if(fx==='punch3'){ lunge(.7); after(.16,()=>impact(enemy,hitKind,false)); after(.28,()=>impact(enemy,hitKind,false)); after(.42,hit); }
+        else if(fx==='thrust3'){ lunge(.7); after(.16,()=>slashAt()); after(.28,()=>slashAt()); after(.42,()=>slashAt(hit)); }
+        else if(fx==='slash3'){ lunge(.7); after(.16,()=>slashAt()); after(.28,()=>slashAt()); after(.42,()=>slashAt(hit)); }
+        else if(fx==='volley3') volley(3,.16,.12,hit);
+        else if(fx==='kick'){
+          if(F.shot) after(.2,()=>fire(hero,enemy,F.shot,.3,hit));
+          else after(.3,()=>{ const [x,y]=chest(enemy,ground); rings.push({x,y,r:10,max:enemy.s*90,life:.35,col:F.glow}); hit(); });
         }
-        else if(tier===2) after(.22,()=>{ const [x,y]=chest(enemy,ground); slashes.push({x,y,r:enemy.s*90,c:hero.facing>0?Math.PI:0,life:.3}); burst(x,y,14,['#ffffff','#a5d8ff'],220); hit(); });
-        else if(tier===3) after(.2,()=>fire(hero,enemy,'fire',.3,hit));
+        else if(fx==='slash'){
+          if(F.ranged) volley(1,.22,0,hit);
+          else { lunge(.5); after(.22,()=>slashAt(hit)); }
+        }
+        else if(fx==='proj') after(.2,()=>fire(hero,enemy,F.proj,.3,hit));
         else if(tier===4){ after(.2,strike); after(.3,hit); }
         else if(tier===5){ after(.25,()=>tornados.push({life:.9,max:.9,spin:0})); after(.6,hit); }
         else if(tier===6){
@@ -519,7 +615,7 @@ const RIG = (()=>{
           after(.2,()=>[-.05,.06,.14].forEach((dx,i)=>{
             const ac=makeActor(opt.hero,1,false); ac.s=hero.s; ac.home=hero.home+dx*W; ac.pose=Object.assign({},hero.pose);
             clones.push({ac,life:1.6});
-            after(.14*i,()=>{ play(ac,'attack'); after(.12,()=>impact(enemy,'blue',false)); });
+            after(.14*i,()=>{ play(ac,'attack'); after(.12,()=>impact(enemy,hitKind,false)); });
           }));
           after(.7,hit);
         }
@@ -549,5 +645,5 @@ const RIG = (()=>{
       stop(){ running=false; },
     };
   }
-  return {arena, joints, IDLE, SHAPES, COVER, HEAD_ACC, BACK_ACC, WEAPON_ACC, SHIELD_ACC, STYLES, shade, svgShapes};
+  return {arena, joints, IDLE, SHAPES, COVER, HEAD_ACC, BACK_ACC, WEAPON_ACC, WFX, SHIELD_ACC, STYLES, shade, svgShapes, skillName, auraTier, auraSVG};
 })();

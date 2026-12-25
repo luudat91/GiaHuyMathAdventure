@@ -118,10 +118,12 @@ function equipLook(look,extra=[],tryItem=null){
   const eq=S.equip||{};
   Object.keys(eq).forEach(sl=>{ const it=ITEM[eq[sl]]; if(it && S.inv[it.id] && !(tryItem && tryItem.slot===sl)) applyItem(look,it); });
   if(tryItem) applyItem(look,tryItem);
-  look.acc=look.acc.concat(extra);
+  look.acc=dedupeSlots(look.acc.concat(extra));
   return look;
 }
 const hasShield = look => look.acc.some(a=>SLOT_OF[a]==='off');
+// Mỗi vị trí (mũ, lưng, vũ khí...) chỉ giữ một món; món ghi sau cùng thắng để tránh các đồ đè lên nhau
+const dedupeSlots = list => list.filter((a,i)=>!SLOT_OF[a] || list.slice(i+1).every(b=>SLOT_OF[b]!==SLOT_OF[a]));
 
 // ---------- Màn hình cửa hàng ----------
 let shopTab='skin', shopSel=null;
@@ -136,7 +138,7 @@ function shopEntries(){
 }
 function entryLook(e){
   if(!e) return heroLook();
-  if(e.skin!=null) return equipLook(rankLook(RANKS[rankIdx()],SKINS[e.skin]));
+  if(e.skin!=null) return skinLook(SKINS[e.skin]);
   return heroLook([],e);
 }
 const entryOwned = e => e.skin!=null ? skinOwned(e.skin) : e.none ? true : !!S.inv[e.id];

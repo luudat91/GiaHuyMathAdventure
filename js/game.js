@@ -178,7 +178,7 @@ function stick(o={}){
   const [lx,ly]=P.la, [rx,ry]=P.ra;
   const AURA_ID={blue:'Blue',dark:'Dark',green:'Green',pink:'Pink',fire:'Fire',violet:'Violet',teal:'Teal',orange:'Orange',silver:'Silver',lime:'Lime',navy:'Navy',ice:'Ice',magenta:'Magenta',aurora:'Aurora'};
   let s=`<svg viewBox="0 -12 100 130" class="sman${o.flip?' flip':''}">`;
-  if(A.has('aura')) s+=`<ellipse class="aura" cx="50" cy="58" rx="44" ry="62" fill="url(#aura${AURA_ID[o.aura]||'Gold'})"/>`;
+  if(A.has('aura')) s+=RIG.auraSVG(o.auraT||0, o.aura||'gold', `url(#aura${AURA_ID[o.aura]||'Gold'})`);
   if(A.has('wings')) s+=`<path d="M47 45 Q22 18 8 36 Q20 42 14 56 Q30 50 47 52Z" fill="#f8f9fa" stroke="${a}" stroke-width="2"/><path d="M53 45 Q78 18 92 36 Q80 42 86 56 Q70 50 53 52Z" fill="#f8f9fa" stroke="${a}" stroke-width="2"/>`;
   if(A.has('tail')) s+=`<path d="M50 74 Q30 92 16 80" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><polygon points="10,72 20,76 13,84" fill="${a}"/>`;
   if(A.has('cape')) s+=`<path d="M45 42 Q26 80 30 100 L62 98 Q66 76 56 42Z" fill="${a}" opacity=".92"/>`;
@@ -234,15 +234,15 @@ function stick(o={}){
 
 // Cấp bậc của Huy: càng nhiều sao, nhân vật càng "xịn". Cấp tính từ S.stars nên thêm cấp mới không cần đổi dữ liệu.
 const RANKS=[
-  {min:0,   n:'Tân Binh',             acc:['band']},
-  {min:40,  n:'Chiến Binh',           acc:['band','cape']},
-  {min:80,  n:'Ninja Tập Sự',         acc:['band','cape','shield']},
-  {min:120, n:'Ninja Kiếm Sĩ',        acc:['band','cape','sword']},
-  {min:180, n:'Hiệp Sĩ Khiên Bạc',    acc:['band','cape','sword','shield']},
-  {min:250, n:'Siêu Chiến Binh',      acc:['band','cape','sword','spiky','aura']},
-  {min:350, n:'Chiến Binh Sấm Sét',   acc:['band','cape','sword','spiky','aura','bolt']},
-  {min:500, n:'Huyền Thoại',          acc:['band','cape','sword','spiky','aura','crown','bolt']},
-  {min:700, n:'Hiệp Sĩ Rồng',         acc:['band','wings','sword','spiky','aura','crown','bolt']},
+  {min:0,   n:'Tân Binh',             acc:['band'], aura:'silver'},
+  {min:40,  n:'Chiến Binh',           acc:['band','cape'], aura:'green'},
+  {min:80,  n:'Ninja Tập Sự',         acc:['band','cape','shield'], aura:'lime'},
+  {min:120, n:'Ninja Kiếm Sĩ',        acc:['band','cape','sword'], aura:'teal'},
+  {min:180, n:'Hiệp Sĩ Khiên Bạc',    acc:['band','cape','sword','shield'], aura:'ice'},
+  {min:250, n:'Siêu Chiến Binh',      acc:['band','cape','sword','spiky','aura'], aura:'violet'},
+  {min:350, n:'Chiến Binh Sấm Sét',   acc:['band','cape','sword','spiky','aura','bolt'], aura:'pink'},
+  {min:500, n:'Huyền Thoại',          acc:['band','cape','sword','spiky','aura','crown','bolt'], aura:'orange'},
+  {min:700, n:'Hiệp Sĩ Rồng',         acc:['band','wings','sword','spiky','aura','crown','bolt'], aura:'fire'},
   {min:1000,n:'Thần Kiếm Ánh Sáng',   acc:['band','wings','lsword','shield','spiky','aura','crown','bolt']},
   {min:1500,n:'Đại Anh Hùng',         acc:['halo','wings','lsword','shield2','spiky','aura','bolt'],aura:'blue'},
   {min:2200,n:'Siêu Anh Hùng Vũ Trụ', acc:['crown','wings','lsword','shield2','spiky','aura','bolt'],aura:'pink'},
@@ -293,8 +293,10 @@ const SKINS=[
 ];
 const skinOwned = i => i===0 || (!SKINS[i].id && colDone(i-1)) || !!(SKINS[i].id && S.inv[SKINS[i].id]);
 const skin = () => SKINS[S.skin]||SKINS[0];
-const rankLook = (R,k=skin()) => ({hero:true,c:k.c,a:k.a,h:k.h,st:k.st,aura:R.aura||'gold',acc:R.acc.concat(k.x||[])});
-const heroLook = (extra=[],tryItem=null) => equipLook(rankLook(RANKS[rankIdx()]),extra,tryItem);
+const rankLook = (R,k=skin()) => ({hero:true,c:k.c,a:k.a,h:k.h,st:k.st,aura:R.aura||'gold',auraT:RIG.auraTier(RANKS.indexOf(R)),acc:dedupeSlots(R.acc.concat(k.x||[]))});
+// Ảnh xem trước trang phục: chỉ hiện đồ của chính bộ đó, không lẫn đồ cấp bậc
+const skinLook = k => ({hero:true,c:k.c,a:k.a,h:k.h,st:k.st,acc:(k.x||[]).slice()});
+const heroLook = (extra=[],tryItem=null) => { const L=rankLook(RANKS[rankIdx()]); L.acc=(skin().x||[]).slice(); if(!L.acc.includes('aura')) L.acc.push('aura'); return equipLook(L,extra,tryItem); };
 function heroSVG(pose='idle',extra=[]){ return stick(Object.assign({pose},heroLook(extra))); }
 function heroPose(sel,pose,ms=700){
   const e=$(sel); if(!e) return;
@@ -830,27 +832,31 @@ function mapNode(i){
   showModal(`<div class="minfo center">${L.boss?'<span class="tagB">👑 TRÙM</span>':''}
     <div class="monE">${enemySVG(L)}</div>
     <h2>Màn ${i+1}: ${L.name}</h2>
-    <p>${lvDesc(L)}</p><p>❤️ ${L.hp*HP_UNIT} máu • ⏱️ ${L.time} giây/câu</p>
+    <p>${lvDesc(L)}</p><p>❤️ ${enemyHp(i)} máu • ⏱️ ${L.time} giây/câu</p>
     <div style="font-size:28px">${'⭐'.repeat(st)}<span style="opacity:.25">${'⭐'.repeat(3-st)}</span></div>
     <div class="row"><button class="btn gray" onclick="closeModal()">Để sau</button><button class="btn green big" onclick="closeModal();startBattle(${i})">Chiến! ⚔️</button></div></div>`);
 }
-// Combo: đúng liên tiếp đủ số câu thì ra kỹ năng tương ứng. dmg tính theo thang máu (máu đối thủ = L.hp × HP_UNIT).
+// Combo: đúng liên tiếp đủ số câu thì ra kỹ năng tương ứng. // dmg tính theo thang máu (máu đối thủ: xem enemyHp).
 const HP_UNIT=15;
-const SKILLS=[{from:1,n:'👊 Đấm liên hoàn',dmg:15,d:'Đấm đối thủ 3 lần liên tiếp.'},{from:2,n:'🦶 Đá xoáy',dmg:20,d:'Nhảy lên đá xoay vòng vào đối thủ. Có cung thì bắn mũi tên.'},{from:3,n:'⚔️ Kiếm ánh sáng',dmg:25,d:'Chém tạo luồng sáng.'},{from:4,n:'🔥 Cầu lửa',dmg:30,d:'Phóng quả cầu lửa bay tới đối thủ.'},{from:5,n:'⚡ Tia sét',dmg:35,d:'Triệu hồi sét đánh xuống đối thủ.'},{from:6,n:'🌪️ Lốc xoáy',dmg:40,d:'Tạo lốc xoáy cuốn đối thủ.'},{from:7,n:'👥 Phân thân',dmg:45,d:'Tạo 3 bản sao cùng tấn công.'},{from:8,n:'☄️ Thiên thạch',dmg:50,d:'Triệu hồi thiên thạch rơi xuống.'},{from:9,n:'🐉 Rồng lửa',dmg:70,d:'Triệu hồi rồng phun lửa thiêu đối thủ.'},{from:10,n:'💥 Tuyệt chiêu',dmg:100,d:'Tấn công toàn màn hình, làm chậm thời gian và rung màn hình.'}];
+// Máu đối thủ: nhân theo thế giới (+25% mỗi thế giới) và tăng dần theo vị trí trong thế giới (+3% mỗi màn). Trùm không tăng theo vị trí nhưng x1.25.
+const enemyHp = i => { const L=LEVELS[i], k=worldOf(i), p=i-WORLDS[k].from, g=L.hp*HP_UNIT*1.5*(1+0.25*k); return Math.round(L.boss? g*1.25 : g*(1+0.03*p)); };
+const SKILLS=[{from:1,n:'👊 Đấm liên hoàn',dmg:15,d:'Đòn đầu theo vũ khí đang cầm: đấm, chém, đâm hoặc bắn 3 phát liên tiếp.'},{from:2,n:'🦶 Đá xoáy',dmg:20,d:'Đòn xoay hoặc quét theo vũ khí. Cầm cung, gậy, đũa hay đinh ba thì bắn một phát.'},{from:3,n:'⚔️ Kiếm ánh sáng',dmg:25,d:'Lao tới đánh mạnh theo vũ khí. Cầm cung, gậy, đũa hay đinh ba thì bắn tầm xa.'},{from:4,n:'🔥 Cầu lửa',dmg:30,d:'Phóng đạn hoặc quả cầu theo vũ khí đang cầm.'},{from:5,n:'⚡ Tia sét',dmg:35,d:'Triệu hồi sét đánh xuống đối thủ.'},{from:6,n:'🌪️ Lốc xoáy',dmg:40,d:'Tạo lốc xoáy cuốn đối thủ.'},{from:7,n:'👥 Phân thân',dmg:45,d:'Tạo 3 bản sao cùng tấn công.'},{from:8,n:'☄️ Thiên thạch',dmg:50,d:'Triệu hồi thiên thạch rơi xuống.'},{from:9,n:'🐉 Rồng lửa',dmg:70,d:'Triệu hồi rồng phun lửa thiêu đối thủ.'},{from:10,n:'💥 Tuyệt chiêu',dmg:100,d:'Tấn công toàn màn hình, làm chậm thời gian và rung màn hình.'}];
 const skillTier=streak=>{ let t=0; SKILLS.forEach((s,k)=>{ if(streak>=s.from) t=k; }); return t; };
+// Vũ khí đang cầm (khóa WFX), dùng cho bảng kỹ năng và trận đấu
+const equippedWeapon=()=>(heroLook().acc||[]).find(a=>RIG.WFX[a])||'melee';
 // Bảng giới thiệu kỹ năng, mở từ nút 📖 trên bản đồ
 function openSkillGuide(){
   showModal(`<div class="minfo"><h2>📖 Kỹ năng chiến đấu</h2>
     <p class="note">Trả lời đúng liên tiếp để mở kỹ năng mạnh hơn. Sai một câu thì chuỗi về 0, nhưng con vẫn chơi tiếp.</p>
-    <div class="skillList">${SKILLS.map(s=>`<div class="skillRow"><div class="skillN">${s.n}<small>${s.from===1?'Đúng 1 câu':`Đúng ${s.from} câu liên tiếp`}</small></div><div class="skillD">${s.d}<b>${s.dmg} HP</b></div></div>`).join('')}</div>
+    <div class="skillList">${SKILLS.map((s,t)=>`<div class="skillRow"><div class="skillN">${t<4?RIG.skillName(equippedWeapon(),t):s.n}<small>${s.from===1?'Đúng 1 câu':`Đúng ${s.from} câu liên tiếp`}</small></div><div class="skillD">${s.d}<b>${s.dmg} HP</b></div></div>`).join('')}</div>
     <div class="row"><button class="btn green" onclick="closeModal()">Đã hiểu! 👍</button></div></div>`);
 }
 function startBattle(i){
   stopAll();
   const L=LEVELS[i]; mapW=worldOf(i);
-  const look=heroLook(), max=L.hp*HP_UNIT;
+  const look=heroLook(), max=enemyHp(i);
   // Màn đã 3 ⭐ thì không nhận thêm xu nữa (sao vẫn nhận)
-  G={mode:'battle',lv:i,L,hp:max,max,hearts:3,count:0,earned:0,coins:0,noCoin:lvStars(L)>=3,weapon:look.acc.includes('bow')?'bow':'melee',queue:[],last:null,lock:false,streak:0,shield:hasShield(look)?1:0,pet:look.pet||'',petHint:look.pet?1:0};
+  G={mode:'battle',lv:i,L,hp:max,max,hearts:3,count:0,earned:0,coins:0,noCoin:lvStars(L)>=3,weapon:equippedWeapon(),queue:[],last:null,lock:false,streak:0,shield:hasShield(look)?1:0,pet:look.pet||'',petHint:look.pet?1:0};
   sessionStart('battle',`Màn ${i+1}: ${L.name} (${lvDesc(L)})`);
   $('#play').innerHTML=`
     <div class="hud"><button class="iconbtn" onclick="openMap()">✖</button><div class="pill" style="flex:1;text-align:center">Màn ${i+1}: ${L.name}</div><div class="pill" id="hearts"></div></div>
@@ -933,7 +939,7 @@ function onBattle(v,btn){
     SFX.ok(); speak();
     $('#combo').textContent = G.streak>=2 ? `🔥 Combo x${G.streak}` : '\u00a0';
     if(tier>=1){
-      const badge=document.createElement('div'); badge.className='skill'; badge.textContent=sk.n+'!';
+      const badge=document.createElement('div'); badge.className='skill'; badge.textContent=RIG.skillName(G.weapon,tier)+'!';
       $('#arena').appendChild(badge); setTimeout(()=>badge.remove(),1100);
     }
     G.arena.setPower(tier>=7);
@@ -960,7 +966,8 @@ function onBattle(v,btn){
 function winBattle(){
   const i=G.lv, L=G.L, r=G.hearts, wasLocked=!unlocked(i+1)&&i+1<LEVELS.length, noCoin=G.noCoin;
   S.levels[L.id]=Math.max(lvStars(L),r); save();
-  addStars(r*2); if(!noCoin) addCoins(r*3+(L.boss?10:0)); const earned=G.earned+r*2, coins=G.coins;
+  const winStars=r*2+1; // thưởng thắng trận: 3/5/7 ⭐ tùy số tim còn lại
+  addStars(winStars); if(!noCoin) addCoins([0,10,15,20][r]+(L.boss?10:0)); const earned=G.earned+winStars, coins=G.coins;
   setResult(`Thắng (còn ${r} ❤️)`);
   stopAll();
   const btns=[{t:'Chơi lại 🔁',c:'orange',f:()=>startBattle(i)},{t:'Bản đồ 🗺️',c:'purple',f:()=>openMap()}];
@@ -1412,13 +1419,14 @@ function recordLogic(cat,ok){
   if(CUR){ touch(); if(ok) CUR.ok++; else { CUR.wrong++; const n=LOGIC_CATS[cat].n; if(!CUR.miss.includes(n)) CUR.miss.push(n); } }
   save();
 }
+const LOGIC_COIN=[0,2,4,6]; // xu mỗi câu đúng: Dễ, Vừa, Khó
 function startLogic(lv,cats){
   lv=lv||logicLv; cats=cats||[...logicCats];
   if(!cats.length) return;
   S.logicLv=lv; S.logicCats=cats; save();
   stopAll();
   const order=[]; while(order.length<8) order.push(...shuffle([...cats])); order.length=8;
-  G={mode:'logic',lv,cats,order,i:0,total:8,score:0,streak:0,earned:0,lock:false,hintUsed:false};
+  G={mode:'logic',lv,cats,order,i:0,total:8,score:0,streak:0,earned:0,coins:0,lock:false,hintUsed:false};
   sessionStart('logic',`Mức ${LV_NAME[lv]}: ${cats.length===Object.keys(LOGIC_CATS).length?'tất cả dạng':cats.map(k=>LOGIC_CATS[k].n).join(', ')}`);
   $('#play').innerHTML=`
     <div class="hud"><button class="iconbtn" onclick="quit()">✖</button><div class="bar"><div id="prog"></div></div><div class="pill" id="cnt">1/8</div><div class="pill" id="streak">🔥 0</div></div>
@@ -1461,9 +1469,9 @@ function onLogic(v,btn){
   document.querySelectorAll('#answers .abtn').forEach(b=>{ if(b.dataset.v===String(p.ans)) b.classList.add('right'); });
   $('#hintBtn').disabled=true;
   if(ok){
-    G.score++; G.streak++; const st=G.hintUsed?1:2; G.earned+=st; addStars(st); flyStar(btn);
+    G.score++; G.streak++; const st=G.hintUsed?1:2; G.earned+=st; addStars(st); const coin=LOGIC_COIN[G.lv]*(G.hintUsed?0.5:1); addCoins(coin); flyStar(btn);
     SFX.ok(); bubble(pick(PRAISE)); heroPose('#mas','win',900);
-    $('#fb').innerHTML=`<div class="sol">✔ Đúng rồi! +${st} ⭐<br>${p.sol}</div>`;
+    $('#fb').innerHTML=`<div class="sol">✔ Đúng rồi! +${st} ⭐ +${coin} 🪙<br>${p.sol}</div>`;
   } else {
     btn.classList.add('wrong'); G.streak=0;
     SFX.bad(); bubble(pick(CHEER)); heroPose('#mas','hurt',900);
@@ -1477,13 +1485,14 @@ function endLogic(){
   const r = sc>=7?3 : sc>=5?2 : sc>=3?1 : 0, bonus = r===3?3:0;
   if(bonus) addStars(bonus);
   const earned=G.earned+bonus;
+  const coins=G.coins;
   if(lv===3 && sc===tot) S.logicPerfect=true;
   setResult(`${sc}/${tot} câu đúng`);
   stopAll();
   const btns=[{t:'Chơi lại 🔁',c:'green',f:()=>startLogic(lv,cats)}];
   if(lv<3 && r>=2) btns.unshift({t:`Thử mức ${LV_NAME[lv+1]} ▶`,c:'purple',f:()=>startLogic(lv+1,cats)});
   showResult({rating:r, title:r===3?'Bộ não siêu cấp! 🧠⚡':TITLES[r], btns,
-    text:`Mức <b>${LV_NAME[lv]}</b>: đúng <b>${sc}/${tot}</b> câu<br>Nhận <b>${earned} ⭐</b>`});
+    text:`Mức <b>${LV_NAME[lv]}</b>: đúng <b>${sc}/${tot}</b> câu<br>Nhận <b>${earned} ⭐</b> và <b>${coins} 🪙</b> để mua đồ`});
 }
 
 // ================== HỌC BẢNG ==================
@@ -1582,7 +1591,7 @@ function openProgress(tab){
   }
   h+=`<div class="legend"><span class="rl r0">Thường</span><span class="rl r1">Hiếm</span><span class="rl r2">Siêu hiếm</span><span class="rl r3">Huyền thoại</span></div></div>`;
   h+=`<div class="card"><h2>🎨 Trang phục của ${esc(nick())}</h2><div class="stk2">${SKINS.map((k,i)=>{ const un=skinOwned(i);
-      return `<div class="cardS skin${S.skin===i?' on':''}${un?'':' no'}"${un?` onclick="setSkin(${i})"`:''}>${stick(rankLook(RANKS[rankIdx()],k))}<div>${un||k.price?k.n:'???'}</div><div class="csub">${S.skin===i?'✅ Đang mặc':un?'Bấm để mặc':k.price?`🛒 ${k.price} 🪙 ở Cửa hàng`:`Hoàn thành bộ ${COLS[i-1].icon} để mở`}</div></div>`; }).join('')}</div>
+      return `<div class="cardS skin${S.skin===i?' on':''}${un?'':' no'}"${un?` onclick="setSkin(${i})"`:''}>${stick(skinLook(k))}<div>${un||k.price?k.n:'???'}</div><div class="csub">${S.skin===i?'✅ Đang mặc':un?'Bấm để mặc':k.price?`🛒 ${k.price} 🪙 ở Cửa hàng`:`Hoàn thành bộ ${COLS[i-1].icon} để mở`}</div></div>`; }).join('')}</div>
     <div class="row"><button class="btn orange" onclick="openShop('skin')">🛒 Cửa hàng</button></div></div>`;
   h+=`<div class="card"><h2>⚡ Cấp bậc của ${esc(nick())}</h2><div class="stk2">${RANKS.map((R,i)=>{ const own=S.stars>=R.min;
       return `<div class="cardS${own?'':' no'}">${stick(rankLook(R))}<div>${R.n}<br>${R.min} ⭐</div></div>`; }).join('')}</div></div>`;
@@ -1753,7 +1762,7 @@ function restore(input){
     try{ next=migrate(data); }catch(e){ alert('Không chuyển được dữ liệu từ file sao lưu này. Dữ liệu hiện tại vẫn được giữ nguyên.'); return; }
     const when=obj.exported?new Date(obj.exported).toLocaleString('vi-VN'):'?';
     if(!confirm(`Khôi phục dữ liệu của "${next.name||'bé'}" (sao lưu lúc ${when}, phiên bản ${dataVersion(data)})?\nDữ liệu hiện tại sẽ bị thay thế.`)) return;
-    S=next; _ach=null; save(); updateTop(); renderReport(); toast('✅ Đã khôi phục dữ liệu');
+    S=next; _ach=null; save(); updateTop(); renderReport(); goHome(); toast('✅ Đã khôi phục dữ liệu');
   };
   rd.readAsText(file);
 }
